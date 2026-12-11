@@ -329,7 +329,7 @@ th.cur-th{background:var(--accent);color:#fff}
           <tbody id="ringTbody"></tbody>
         </table>
       </div>
-      <div class="mini ring-notes">结算率分别跟踪各双周水平，与上双周相比看百分点变化；总结算率按全盘金额重算，不取分渠道简单平均，也不直接用 1 − 退货率替代。结算归属与观察截止日以数据源统一口径为准。<br>新老客沿用数据源定义：人数看环比，成交金额占比以同口径总成交金额（GMV）为分母。暂无双周数据时留空，不将月度数据拆作双周；新增指标尚无实数，不预设涨跌或判定。</div>
+      <div class="mini ring-notes">GSV 达成进度 = 截至该双周末累计实际 GSV ÷ 所选季度对应目标，分别跟踪总盘、自营、分销；与上双周相比看进度提升的百分点。<br>新老客只展示成交金额占比及占比变化，不展示人数或成交金额绝对值。占比以同口径总成交金额（GMV）为分母；暂无实际双周数据时留空。</div>
     </div>
   </div>
 
@@ -648,12 +648,10 @@ function saveFill(){cur().fill={beans:'已填报',comm:'已填报'};renderClient
 
 const RING=[
   ['一环 · 生意基本盘',null],
-  {n:'自营结算率',k:'settleSelf',unit:'%',changeUnit:'百分点',line:'对照自营结算率目标',definition:'自营结算金额 ÷ 同口径自营成交金额；按数据源结算规则核对'},
-  {n:'分销结算率',k:'settleDist',unit:'%',changeUnit:'百分点',line:'对照分销结算率目标',definition:'分销结算金额 ÷ 同口径分销成交金额；按数据源结算规则核对'},
-  {n:'总结算率',k:'settleTotal',unit:'%',changeUnit:'百分点',line:'对照总结算率目标',definition:'全盘结算金额 ÷ 同口径全盘成交金额；不对分渠道结算率取简单平均'},
+  {n:'总 GSV 达成进度',k:'gsvTotalProgress',unit:'%',changeUnit:'百分点',line:'对照总 GSV 目标及时间进度',definition:'截至该双周末累计总 GSV ÷ 所选季度总 GSV 目标'},
+  {n:'自营 GSV 达成进度',k:'gsvSelfProgress',unit:'%',changeUnit:'百分点',line:'对照自营 GSV 目标及时间进度',definition:'截至该双周末累计自营 GSV ÷ 所选季度自营 GSV 目标'},
+  {n:'分销 GSV 达成进度',k:'gsvDistProgress',unit:'%',changeUnit:'百分点',line:'对照分销 GSV 目标及时间进度',definition:'截至该双周末累计分销 GSV ÷ 所选季度分销 GSV 目标'},
   {n:'退货率（周同比）',k:'refund',line:'对照一级标杆'},
-  {n:'新客成交人数',k:'newBuyers',unit:'人',changeUnit:'%',line:'对照新客人数目标',definition:'统计双周内新客成交去重人数；新老客定义沿用数据源口径'},
-  {n:'老客成交人数',k:'returningBuyers',unit:'人',changeUnit:'%',line:'对照老客人数目标',definition:'统计双周内老客成交去重人数；新老客定义沿用数据源口径'},
   {n:'新客成交金额占比',k:'newGmvShare',unit:'%',changeUnit:'百分点',line:'看拉新成交贡献变化',definition:'新客成交金额 ÷ 同口径总成交金额（GMV）'},
   {n:'老客成交金额占比',k:'returningGmvShare',unit:'%',changeUnit:'百分点',line:'看老客成交贡献变化',definition:'老客成交金额 ÷ 同口径总成交金额（GMV）'},
   ['二环 · 经营触点（分场景）',null],
