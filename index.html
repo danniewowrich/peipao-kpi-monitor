@@ -122,6 +122,13 @@ details.fillbox[open] summary::before{content:"▾"}
 .dir{font-weight:700}
 .dir.up{color:var(--red)} .dir.down{color:var(--green)} .dir.flat{color:var(--ink3)}
 .ring-h td{background:var(--tint);font-weight:700;color:var(--ink2);font-size:12px;letter-spacing:1px}
+.ring-scroll{overflow-x:auto}
+.ring-table{min-width:980px}
+.ring-table th,.ring-table td{padding:6px 10px}
+.ring-table td:first-child{white-space:nowrap}
+.ring-table .metric-unit{font-size:11px;font-weight:400;color:var(--ink3);margin-left:4px}
+.ring-table .change-unit{font-size:11px;color:var(--ink3);margin-left:5px}
+.ring-notes{font-size:11px;margin-top:8px}
 .callout{background:var(--amber-bg);color:var(--amber);font-size:12px;padding:8px 12px;border-left:3px solid var(--amber);border-radius:4px;margin-bottom:10px}
 .sub-t{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:8px}
 .card.compact{padding:8px 14px 6px}
@@ -139,14 +146,16 @@ details.fillbox[open] summary::before{content:"▾"}
 .q-n{font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
 .q-names{font-size:11px;color:var(--ink3);margin-top:6px}
 #trackCard{overflow-x:auto}
-td.slot{min-width:180px}
-.sum{display:block;font-size:12px;line-height:1.5;color:var(--ink2);margin-top:3px}
-.sum.is-off{color:var(--ink3)}
-label.sum-l{display:flex;align-items:flex-start;gap:6px;font-size:12px;cursor:pointer}
-label.sum-l input{margin-top:3px;flex:none}
+.report-table{min-width:960px;table-layout:fixed}
+.report-table .action-col{width:230px}
+.report-table .lever-col{width:72px}
+.report-table .kpi-col{width:112px}
+.report-hit{display:flex;align-items:flex-start;gap:7px;text-align:left}
+.report-hit svg{width:16px;height:16px;flex:none;margin-top:2px;stroke:var(--teal)}
+.report-hit .sum{font-size:12px;line-height:1.6;color:var(--ink2)}
+.report-empty{text-align:center;color:var(--ink3);font-size:12px;padding:16px}
 .upwrap{display:grid;grid-template-columns:1fr 1.4fr;gap:22px}
-.upbox{border:2px dashed var(--line-2,var(--line));border-radius:8px;padding:18px;text-align:center;color:var(--ink2);font-size:13px;cursor:pointer;background:var(--tint)}
-.upbox:hover{border-color:var(--accent);color:var(--accent)}
+.upbox{border:2px dashed var(--line-2,var(--line));border-radius:8px;padding:18px;text-align:center;color:var(--ink2);font-size:13px;background:var(--tint)}
 .guide{background:var(--blue-bg);border-left:3px solid var(--blue);border-radius:4px;padding:10px 14px;font-size:13px;color:#1E40AF;line-height:1.8}
 .quad{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .q{border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:86px}
@@ -160,17 +169,10 @@ label.sum-l input{margin-top:3px;flex:none}
 .q-bad{background:var(--red-bg)} .q-bad b{color:var(--red)}
 tr.force-h td{background:#F3F6FA;font-weight:700;color:var(--ink)}
 tr.force-h td .diag{font-weight:400;color:var(--ink3);font-size:12px;margin-left:10px}
-.act-name{width:230px}
-.act-td{width:150px;text-align:center}
-td.slot{min-width:112px;text-align:center;border-left:1px solid #F1F3F6}
+td.slot{vertical-align:top;border-left:1px solid #F1F3F6}
 .cur-col{background:#FCFDFE}
-.slot .st{display:inline-block;min-width:62px}
-.slot label{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink3);cursor:pointer}
-.slot select{padding:3px 6px;font-size:12px}
-.slot .empty{color:#C7CCD5;font-size:12px}
 th.cur-th{background:var(--accent);color:#fff}
 .note-row td{background:#FCFDFE}
-.note-row textarea{width:100%;min-height:54px;border:1px solid var(--line);border-radius:4px;padding:6px 8px;font-family:inherit;font-size:12px;color:var(--ink2);resize:vertical}
 .note-div{font-size:12px;color:var(--ink2);white-space:pre-wrap}
 .mini{font-size:12px;color:var(--ink3);line-height:1.7}
 .rel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
@@ -321,36 +323,34 @@ th.cur-th{background:var(--accent);color:#fff}
     </div>
     <div class="card">
       <div class="callout">📋 下表指标<b>仅示意</b>，可根据实际三环监控的统一维度修改</div>
-      <table class="tbl">
-        <thead><tr><th class="rowh">环 / 指标</th><th id="ringTh"></th><th>本双周 vs 上双周</th><th>验收线</th><th>判定</th></tr></thead>
-        <tbody id="ringTbody"></tbody>
-      </table>
+      <div class="ring-scroll">
+        <table class="tbl ring-table">
+          <thead><tr id="ringHead"></tr></thead>
+          <tbody id="ringTbody"></tbody>
+        </table>
+      </div>
+      <div class="mini ring-notes">结算率分别跟踪各双周水平，与上双周相比看百分点变化；总结算率按全盘金额重算，不取分渠道简单平均，也不直接用 1 − 退货率替代。结算归属与观察截止日以数据源统一口径为准。<br>新老客沿用数据源定义：人数看环比，成交金额占比以同口径总成交金额（GMV）为分母。暂无双周数据时留空，不将月度数据拆作双周；新增指标尚无实数，不预设涨跌或判定。</div>
     </div>
   </div>
 
   <div class="sec">
-    <div class="sec-h"><span class="no">c</span><h2>四力行动圈选</h2><span class="sub">销售上传诊断报告 → 提炼本双周核心行动指南 → 映射到四力具体动作，勾选本双周要关注的动作</span>
-      <div class="right">
-        <button onclick="stepPeriod(-1)" id="btnPrev">← 回到上一双周（演示）</button>
-        <button class="primary" onclick="stepPeriod(1)" id="btnNext">锁定本双周，进入下一双周 →</button>
-      </div>
-    </div>
+    <div class="sec-h"><span class="no">c</span><h2>四力 · 诊断核心动作</h2><span class="sub">上传诊断报告 → 提取核心动作 → 按四力框架自动打勾，未提及留空</span></div>
     <div class="card upwrap">
       <div>
         <div class="sub-t">① 销售上传诊断报告</div>
-        <div class="upbox">📄 点击选择或拖拽上传诊断报告<br><span class="mini">支持 .docx / .pdf / 图片，上传后自动提炼</span></div>
-        <div class="mini" style="margin-top:8px">示例：客户A_三环四力经营诊断_2026-12.docx · 已上传 · 12-05</div>
+        <div class="upbox">诊断报告上传入口（示意）<br><span class="mini">拟支持 .docx / .pdf / 图片；本 Demo 未接入真实上传与解析</span></div>
+        <div class="mini" id="reportSource" style="margin-top:8px"></div>
       </div>
       <div>
-        <div class="sub-t">② 本双周核心行动指南 <span class="chip tiny info">由报告提炼 · 待销售确认</span></div>
-        <div class="guide"><b>总结论：</b>本双周聚焦「货盘补位 + 直播回位」——退货治理已见效，优先推进<b>商品力</b>（货盘结构调整、爆品打造）与<b>内容力</b>（自播漏斗优化）；<b>投放力</b>保持基建扩容节奏；<b>品牌力</b>本双周暂缓。按此结论在下方四力动作里圈选本双周要关注的行动。</div>
+        <div class="sub-t">② 诊断核心结论 <span class="chip tiny info">报告提取结果 · 示意</span></div>
+        <div class="guide" id="reportGuide"></div>
       </div>
     </div>
     <div class="card" id="trackCard"></div>
     <div class="legend">
-      <span><span class="chip tiny mute">空白</span>该双周未选</span><span>一句话摘要 = 本双周这个动作具体要做的事</span>
-      <span><span class="chip tiny info">待启动</span><span class="chip tiny info">进行中</span><span class="chip tiny ok">已完成</span><span class="chip tiny bad">受阻</span>行动状态</span>
-      <span>已锁定的双周不可改；只有「当前双周」这一列可以勾选和改状态</span>
+      <span>打勾 = 诊断报告明确建议做的核心动作，不代表已完成</span>
+      <span>一句话摘要 = 该报告中的具体行动建议</span>
+      <span>空白 = 报告未提及；无报告不生成动作，也不沿用上一期</span>
     </div>
   </div>
 
@@ -358,7 +358,7 @@ th.cur-th{background:var(--accent);color:#fff}
     <div class="sec-h"><span class="no"> </span><h2>两个看板的关系</h2></div>
     <div class="rel">
       <div><b>大盘看板 · 管全局</b>三步启动流程（数据接入 → 目标回传 → 诊断回传）、客户池总 GSV 与广告消耗进度、四象限聚合，再下钻到每个客户的进度。回答「整体到哪了、谁掉队了」。</div>
-      <div><b>单客户看板 · 管一个客户</b>实际生意进度与广告消耗、费比监控、三环双周环比、销售上传诊断报告后圈选四力行动。回答「这个客户在做什么、有没有效果」。</div>
+      <div><b>单客户看板 · 管一个客户</b>实际生意进度与广告消耗、费比监控、三环双周环比、从诊断报告提取四力核心动作，自动打勾并展示摘要。回答「这个客户在做什么、有没有效果」。</div>
       <div><b>数据怎么流</b>平台取数 → 两个看板共用；客户填报（微信豆、佣金）→ 先在单客户看板录入 → 汇总到大盘的费比与预警。</div>
     </div>
   </div>
@@ -372,8 +372,7 @@ const ONBOARD=[
   {name:'② 生意目标回传',d:'数据来自生意目标底表；所有可拉取客户归入 GMV × TR 象限（每象限聚合多家客户）'},
   {name:'③ 诊断回传',d:'自动识别客户是否已在监控看板上传诊断报告；上传后按报告内容自动匹配「四力」分类'}
 ];
-const STAGE_DESC={'待启动':'已入池，未开始诊断','诊断中':'客户信息表回收、三环四力诊断中','执行中':'诊断完成，首个双周行动已勾选','陪跑中':'逐双周行动 + 复盘迭代','已结项':'周期结束，已做结项复盘'};
-const STATUSES=['待启动','进行中','已完成','受阻'];
+const STAGE_DESC={'待启动':'已入池，未开始诊断','诊断中':'客户信息表回收、三环四力诊断中','执行中':'诊断完成，已提取四力核心动作','陪跑中':'逐双周诊断 + 复盘迭代','已结项':'周期结束，已做结项复盘'};
 
 const FORCES=[
   {key:'goods',name:'商品力',tag:'有没有值得放量的货',diag:'抓手：货架结构 / 商品健康度 / 商品竞争力 / 商品投放力 / 市场爆款参考'},
@@ -400,40 +399,52 @@ const ACTIONS=[
   {id:'b4',f:'brand',name:'互选达人效果分析',lever:'经营抓手',kpi:'互选 ROI ↑'}
 ];
 const act=id=>ACTIONS.find(a=>a.id===id);
-/* 每个行动的「一句话摘要」：本双周这个动作具体要做的事 */
-const ACT_SUM={
-  g1:'本双周按价格带重新组货，淘汰滞销规格',
-  g2:'本双周锁定退款率 Top SKU，逐个定整改动作',
-  g3:'本双周从分层 GPM 里选 1–2 个单品集中打爆',
-  g4:'本双周把优质商品接入广告推荐标签，给流量倾斜',
-  c1:'本双周按自播漏斗最弱环节改话术和排品',
-  c2:'本双周给大场打标，复盘跨场差异',
-  c3:'本双周定自营短视频的选题和发布节奏',
-  c4:'本双周清理低过审率素材，按 3s 跳出率迭代',
-  a1:'本双周补齐主体、账户和素材的基建缺口',
-  a2:'本双周拆掉单渠道过度集中，分散到 2–3 个渠道',
-  a3:'本双周校准出价，把 ROI 拉回盈亏线以上',
-  a4:'本双周锁定节点排期，提前备好素材和预算',
-  b1:'本双周复盘 5R 各层流转，找 R3 转化缺口',
-  b2:'本双周盯新客的量、价、渠道三要素，补最弱一项',
-  b3:'本双周圈出 R4 机会人群，和大盘画像做差异',
-  b4:'本双周复盘互选达人 ROI，决定续约或换人'
-};
-
-// 双周计划：sel = {行动id: 状态}
-function P(range,sel,note){return {range,sel,note}}
+/* 预置的虚构报告提取结果，仅演示展示逻辑，不代表已接入真实解析。
+   每份报告独立保存动作摘要；不存在的行动不补写、不沿用，不存执行状态。 */
+function P(range,actions,conclusion){return {range,actions,conclusion}}
 const PLAN_A=[
-  P('11.09–11.22',{c1:'已完成',g1:'已完成',a1:'进行中'},'复盘：开播稳定、退款治理见效；下双周加内容与货架'),
-  P('11.23–12.06',{c1:'进行中',c2:'进行中',g1:'已完成',a1:'已完成',a3:'进行中'},'复盘：直购链路跑通；下双周换掉已完成的，补货盘'),
-  P('12.07–12.20',{c2:'进行中',c3:'待启动',a3:'进行中',g2:'待启动',g3:'待启动'},'')
+  P('11.09–11.22',{
+    g1:'按价格带重新组货，淘汰滞销规格',
+    c1:'优化自播开场话术，调整首轮排品',
+    a1:'补齐投放账户与基础素材'
+  },'优先调整货盘与自播内容，同时补齐投放基建。'),
+  P('11.23–12.06',{
+    g1:'补齐主力价格带的商品组合',
+    c1:'围绕自播转化薄弱环节迭代讲品话术',
+    c2:'统一大场标签，复盘跨场表现差异',
+    a1:'检查新增账户的素材覆盖',
+    a3:'按商品盈亏线校准出价'
+  },'聚焦主力货盘、自播转化与大场复盘，并校准投放基建和出价。'),
+  P('12.07–12.20',{
+    g2:'锁定高退款 SKU，逐项明确商品整改动作',
+    g3:'从分层 GPM 中选出 1–2 个重点放量单品',
+    c2:'给大场打标，复盘不同场次的转化差异',
+    c3:'明确自营短视频的选题和发布节奏',
+    a3:'校准出价，将 ROI 拉回商品盈亏线以上'
+  },'核心建议：商品力治理高退款商品、筛选放量单品；内容力做好大场复盘与自营短视频；投放力校准出价和 ROI。品牌力未提及具体动作，留空。')
 ];
 const PLAN_B=[
-  P('11.09–11.22',{a1:'进行中',a2:'待启动',c4:'进行中'},'复盘：账户扩容推进中'),
-  P('11.23–12.06',{a1:'已完成',a2:'进行中',c4:'受阻'},'复盘：达人拓展受阻，下双周转自播'),
-  P('12.07–12.20',{c1:'待启动',c3:'待启动',a2:'进行中'},'')
+  P('11.09–11.22',{
+    a1:'补齐账户基建与基础素材',
+    a2:'拆分单渠道集中投放，测试补充渠道',
+    c4:'排查素材过审问题并更新低效创意'
+  },'优先补齐投放基建、测试补充渠道并治理素材过审问题。'),
+  P('11.23–12.06',{
+    a1:'检查新增账户的转化回传配置',
+    a2:'按渠道效率重新分配预算',
+    c4:'围绕素材审核反馈调整表达'
+  },'检查投放配置、按渠道效率调整预算，并修订受审核影响的素材。'),
+  P('12.07–12.20',{
+    c1:'优化自播讲品话术与转化承接',
+    c3:'建立自营短视频选题与发布节奏',
+    a2:'降低单渠道依赖，测试补充获客渠道'
+  },'核心建议：内容力完善自播与短视频，投放力优化渠道结构；其他四力分类未提及具体动作，留空。')
 ];
 const PLAN_C=[
-  P('11.23–12.06',{g1:'进行中',c1:'进行中'},'首个双周')
+  P('11.23–12.06',{
+    g1:'围绕主力价格带调整商品组合',
+    c1:'针对直播漏斗薄弱环节优化讲品话术'
+  },'核心建议：调整主力价格带货盘，并优化直播漏斗；投放力与品牌力未提及具体动作，留空。')
 ];
 const noPlan=[null];
 
@@ -539,7 +550,8 @@ function renderClients(){
       '<td><span class="chev'+(open[c.id]?' open':'')+'" onclick="toggle(\''+c.id+'\')">'+(open[c.id]?'收起':'展开')+'</span></td></tr>';
     if(open[c.id]){
       const last=c.plan[c.plan.length-1];
-      const acts=last&&last.sel?Object.keys(last.sel).map(id=>'<span class="chip tiny info">'+act(id).name+'</span>').join(' '):'<span class="mini">诊断未完成，尚未勾选行动</span>';
+      const extracted=reportActions(last);
+      const acts=Object.keys(extracted).length?Object.keys(extracted).map(id=>'<span class="chip tiny info" title="'+escapeHtml(extracted[id])+'">'+act(id).name+'</span>').join(' '):'<span class="mini">'+(last?'报告未提取到明确动作':'暂无诊断报告')+'</span>';
       const rc=c.ratio;
       h+='<tr class="detail"><td colspan="8"><div class="detail-grid">'+
         '<div><div class="t">目标 vs 时间进度（竖线为时间进度）</div>'+
@@ -548,7 +560,7 @@ function renderClients(){
           '<div class="blk"><span>投放费比</span>'+ratioChip(rc.invest)+'</div>'+
           '<div class="blk"><span>综合费比</span>'+ratioChip(rc.overall)+'</div>'+
           '<div class="mini">填报：微信豆 '+c.fill.beans+' · 佣金 '+c.fill.comm+'</div></div>'+
-        '<div><div class="t">本双周勾选的行动</div><div>'+acts+'</div></div>'+
+        '<div><div class="t">最新诊断报告 · 核心动作</div><div>'+acts+'</div></div>'+
       '</div></td></tr>';
     }
   });
@@ -580,7 +592,7 @@ function renderOnboard(){
   const withTarget=CLIENTS.filter(c=>c.prog.total!=null);    // 生意目标底表可拉取
   const diag=CLIENTS.filter(c=>c.plan[0]);                    // 已上传诊断报告
   const forceCnt={};FORCES.forEach(f=>forceCnt[f.key]=0);
-  diag.forEach(c=>{const ks=new Set();c.plan.forEach(p=>Object.keys(p.sel||{}).forEach(id=>ks.add(act(id).f)));ks.forEach(k=>forceCnt[k]++)});
+  diag.forEach(c=>{const ks=new Set();c.plan.forEach(p=>Object.keys(reportActions(p)).forEach(id=>ks.add(act(id).f)));ks.forEach(k=>forceCnt[k]++)});
   const qd={hh:0,lh:0,hl:0,ll:0};connected.forEach(c=>{qd[quadKey(c.quadrant)]++});
   const cards=[
     {s:ONBOARD[0],n:connected.length,sub:'已对接经营户底数（汇总总数）',extra:'另有 '+(CLIENTS.length-connected.length)+' 家待接入，不展示单客户明细',bar:null},
@@ -636,7 +648,14 @@ function saveFill(){cur().fill={beans:'已填报',comm:'已填报'};renderClient
 
 const RING=[
   ['一环 · 生意基本盘',null],
+  {n:'自营结算率',k:'settleSelf',unit:'%',changeUnit:'百分点',line:'对照自营结算率目标',definition:'自营结算金额 ÷ 同口径自营成交金额；按数据源结算规则核对'},
+  {n:'分销结算率',k:'settleDist',unit:'%',changeUnit:'百分点',line:'对照分销结算率目标',definition:'分销结算金额 ÷ 同口径分销成交金额；按数据源结算规则核对'},
+  {n:'总结算率',k:'settleTotal',unit:'%',changeUnit:'百分点',line:'对照总结算率目标',definition:'全盘结算金额 ÷ 同口径全盘成交金额；不对分渠道结算率取简单平均'},
   {n:'退货率（周同比）',k:'refund',line:'对照一级标杆'},
+  {n:'新客成交人数',k:'newBuyers',unit:'人',changeUnit:'%',line:'对照新客人数目标',definition:'统计双周内新客成交去重人数；新老客定义沿用数据源口径'},
+  {n:'老客成交人数',k:'returningBuyers',unit:'人',changeUnit:'%',line:'对照老客人数目标',definition:'统计双周内老客成交去重人数；新老客定义沿用数据源口径'},
+  {n:'新客成交金额占比',k:'newGmvShare',unit:'%',changeUnit:'百分点',line:'看拉新成交贡献变化',definition:'新客成交金额 ÷ 同口径总成交金额（GMV）'},
+  {n:'老客成交金额占比',k:'returningGmvShare',unit:'%',changeUnit:'百分点',line:'看老客成交贡献变化',definition:'老客成交金额 ÷ 同口径总成交金额（GMV）'},
   ['二环 · 经营触点（分场景）',null],
   {n:'直播 GSV',k:'live',line:'对照分场景目标'},
   {n:'短视频 GSV',k:'shortvideo',line:'对照分场景目标'},
@@ -650,86 +669,66 @@ const RING=[
 ];
 const DIR={up:['↑ 上升','up'],down:['↓ 下降','down'],flat:['→ 持平','flat'],na:['—','flat']};
 function renderRing(c){
-  const ps=c.plan.length||3;
-  document.getElementById('ringTh').innerHTML=Array.from({length:ps}).map((_,i)=>'第 '+(i+1)+' 双周').join('</th><th>');
+  // Demo 至少保留三个双周监控槽位，不因诊断报告未上传而缩成一期。
+  const ps=Math.max(3,(c.plan||[]).filter(Boolean).length);
+  document.getElementById('ringHead').innerHTML='<th class="rowh">环 / 指标</th>'+
+    Array.from({length:ps},(_,i)=>'<th>第 '+(i+1)+' 双周</th>').join('')+
+    '<th>本双周 vs 上双周</th><th>目标 / 对照线</th><th>判定</th>';
   let h='';
   RING.forEach(r=>{
     if(Array.isArray(r)){h+='<tr class="ring-h"><td colspan="'+(ps+4)+'">'+r[0]+'</td></tr>';return}
-    const d=DIR[c.ring[r.k]||'na'];
+    const d=DIR[c.ring?.[r.k]||'na'];
     const judge={refund:'warn',live:'ok',shortvideo:'ok',otherscene:'mute',daycost:'ok',roi:'warn',linklive:'ok',linkstore:'mute',linkheat:'mute'}[r.k]||'mute';
-    h+='<tr><td style="padding-left:28px">'+r.n+'</td>'+
+    h+='<tr data-metric="'+r.k+'"><td style="padding-left:20px"'+(r.definition?' title="'+escapeHtml(r.definition)+'"':'')+'>'+r.n+(r.unit?'<span class="metric-unit">（'+r.unit+'）</span>':'')+'</td>'+
       Array.from({length:ps}).map(()=>'<td class="ph">—</td>').join('')+
-      '<td><span class="dir '+d[1]+'">'+d[0]+'</span></td>'+
+      '<td><span class="dir '+d[1]+'">'+d[0]+'</span>'+(r.changeUnit?'<span class="change-unit">'+r.changeUnit+'</span>':'')+'</td>'+
       '<td class="mini">'+r.line+'</td>'+
       '<td><span class="chip '+judge+'">'+(judge==='ok'?'向好':judge==='warn'?'待改善':'—')+'</span></td></tr>';
   });
   document.getElementById('ringTbody').innerHTML=h;
 }
 
-/* ---------- 四力行动追踪 ---------- */
+/* ---------- 四力诊断报告映射（只读） ---------- */
+function escapeHtml(value){
+  return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function reportActions(report){
+  return Object.fromEntries(Object.entries(report?.actions||{}).filter(([id,text])=>act(id)&&typeof text==='string'&&text.trim()));
+}
+function reportMark(summary){
+  if(!summary)return '';
+  return '<div class="report-hit"><svg viewBox="0 0 16 16" fill="none" stroke-width="2" role="img" aria-label="报告建议动作"><path d="M3 8l3 3 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sum">'+escapeHtml(summary)+'</span></div>';
+}
 function renderTrack(c,hasPlan){
   const box=document.getElementById('trackCard');
-  document.getElementById('btnNext').disabled=!hasPlan;
-  document.getElementById('btnPrev').disabled=!hasPlan||c.plan.length<=1;
-  if(!hasPlan){
-    box.innerHTML='<div class="callout">📋 下方行动项<b>仅示意</b>，根据实际四力统一核心抓手修改</div>'+
-      '<div class="mini" style="padding:20px;text-align:center">诊断报告未上传（阶段：'+c.stage+'）。<br>销售上传三环四力诊断报告后，提炼「本双周核心行动指南」，再在这里勾选首个双周要做的行动。</div>'+
-      '<table class="tbl"><thead><tr><th class="rowh">四力</th><th>可选行动（行动库）</th></tr></thead><tbody>'+
-      FORCES.map(f=>'<tr class="force-h"><td>'+f.name+'</td><td><span class="diag">'+f.diag+'</span></td></tr><tr><td></td><td>'+ACTIONS.filter(a=>a.f===f.key).map(a=>'<span class="chip tiny mute">'+a.name+'</span>').join(' ')+'</td></tr>').join('')+'</tbody></table>';
-    return;
-  }
-  const ps=c.plan,li=ps.length-1;
-  let h='<div class="callout">📋 下方行动项<b>仅示意</b>，根据实际四力统一核心抓手修改</div><table class="tbl"><thead><tr><th class="rowh">四力 / 行动项</th><th>抓手</th><th>验收指标</th>'+
-    ps.map((p,i)=>'<th class="'+(i===li?'cur-th':'')+'">第 '+(i+1)+' 双周<br><span style="font-weight:400;font-size:11px">'+p.range+(i===li?' · 当前（可勾选）':' · 已锁定')+'</span></th>').join('')+'</tr></thead><tbody>';
+  const ps=hasPlan?c.plan.filter(Boolean):[],li=ps.length-1,last=ps[li];
+  document.getElementById('reportSource').textContent=last
+    ?'示例来源：'+c.name+' · 第 '+ps.length+' 双周诊断报告 · '+last.range+'（虚构示例）'
+    :'暂无该客户诊断报告，不生成动作。';
+  document.getElementById('reportGuide').textContent=last
+    ?(last.conclusion||'报告未提供诊断结论。')
+    :'等待诊断报告；提取后在下方对应四力框架中打勾，并展示报告里的动作摘要。';
+  const columns=ps.length?ps:[null];
+  const extracted=columns.map(reportActions);
+  let h='<div class="callout">下方行动框架及报告提取结果<b>仅示意</b>，可根据实际四力统一核心抓手修改；仅对报告明确建议的动作打勾，未提及留空。</div>';
+  if(!ps.length)h+='<div class="report-empty">尚无诊断报告，以下仅展示四力框架，不预填动作。</div>';
+  else if(!Object.keys(extracted[li]).length)h+='<div class="report-empty">该报告未提取到明确的核心动作，不补写、不沿用上一期。</div>';
+  h+='<table class="tbl report-table"><colgroup><col class="action-col"><col class="lever-col"><col class="kpi-col">'+columns.map(()=>'<col>').join('')+'</colgroup><thead><tr><th>四力 / 行动项</th><th>抓手</th><th>参考指标</th>'+
+    columns.map((p,i)=>p?'<th class="'+(i===li?'cur-th':'')+'">第 '+(i+1)+' 双周 · 报告提取<br><span style="font-weight:400;font-size:11px">'+escapeHtml(p.range)+(i===li?' · 最新报告':' · 历史报告')+'</span></th>':'<th>诊断报告待上传</th>').join('')+'</tr></thead><tbody>';
   FORCES.forEach(f=>{
-    h+='<tr class="force-h"><td colspan="'+(ps.length+3)+'">'+f.name+'｜'+f.tag+'<span class="diag">'+f.diag+'</span></td></tr>';
+    h+='<tr class="force-h"><td colspan="'+(columns.length+3)+'">'+f.name+'｜'+f.tag+'<span class="diag">'+f.diag+'</span></td></tr>';
     ACTIONS.filter(a=>a.f===f.key).forEach(a=>{
-      h+='<tr><td>'+a.name+'</td><td class="mini">'+a.lever+'</td><td class="mini">'+a.kpi+'</td>';
-      ps.forEach((p,i)=>{
-        const s=p.sel[a.id];
-        if(i<li){h+='<td class="slot">'+slot(s)+(s?'<div class="sum">'+ACT_SUM[a.id]+'</div>':'')+'</td>'}
-        else{
-          h+='<td class="slot cur-col">'+(s
-            ?'<span class="st">'+slot(s)+'</span><select onchange="setSt(\''+a.id+'\',this.value)">'+STATUSES.map(x=>'<option'+(x===s?' selected':'')+'>'+x+'</option>').join('')+'</select><label class="sum-l"><input type="checkbox" checked onchange="toggleAct(\''+a.id+'\',this.checked)"><span class="sum">'+ACT_SUM[a.id]+'</span></label>'
-            :'<label class="sum-l"><input type="checkbox" onchange="toggleAct(\''+a.id+'\',this.checked)"><span class="sum is-off">'+ACT_SUM[a.id]+'</span></label>')+'</td>';
-        }
+      h+='<tr data-action="'+a.id+'"><td>'+a.name+'</td><td class="mini">'+a.lever+'</td><td class="mini">'+a.kpi+'</td>';
+      columns.forEach((p,i)=>{
+        const summary=extracted[i][a.id];
+        h+='<td class="slot'+(i===li?' cur-col':'')+'"'+(!summary?' aria-label="'+(p?'报告未提及该动作':'暂无诊断报告')+'"':'')+'>'+reportMark(summary)+'</td>';
       });
       h+='</tr>';
     });
   });
-  h+='<tr class="note-row"><td><b>双周复盘</b></td><td colspan="2" class="mini">本期结论 → 下期调整</td>';
-  ps.forEach((p,i)=>{h+='<td>'+(i<li?'<div class="note-div">'+(p.note||'<span class="ph">无</span>')+'</div>':'<textarea placeholder="本双周复盘：哪些有效、哪些下双周换掉" onchange="setNote(this.value)">'+(p.note||'')+'</textarea>')+'</td>'});
-  h+='</tr></tbody></table>';
-  h+='<div class="mini" style="margin-top:10px">操作：当前列勾选要做的动作（每项带一句话摘要），选中后可改状态、写复盘 → 点上方「锁定本双周，进入下一双周」。下一双周默认把未完成的行动延续为「进行中」，可以取消勾选换别的。</div>';
-  box.innerHTML=h;
-}
-function slot(s){
-  if(!s) return '<span class="empty">—</span>';
-  const c=s==='已完成'?'ok':s==='受阻'?'bad':'info';
-  return '<span class="chip tiny '+c+'">'+s+'</span>';
-}
-function toggleAct(id,on){
-  const p=cur().plan[cur().plan.length-1];
-  if(on){p.sel[id]=p.sel[id]||'待启动'} else {delete p.sel[id];renderClient()}
-  renderTrack(cur(),true);
-}
-function setSt(id,v){cur().plan[cur().plan.length-1].sel[id]=v}
-function setNote(v){cur().plan[cur().plan.length-1].note=v}
-function stepPeriod(d){
-  const c=cur();if(!c.plan[0])return;
-  if(d>0){
-    const last=c.plan[c.plan.length-1];
-    const carry={};Object.keys(last.sel).forEach(k=>{if(last.sel[k]!=='已完成')carry[k]='进行中'});
-    c.plan.push(P(nextRange(last.range),carry,''));
-  } else c.plan.pop();
-  renderClient();
-}
-function nextRange(r){
-  const [a,b]=r.split('–').map(x=>x.split('.').map(Number));
-  const s=new Date(2026,b[0]-1,b[1]);s.setDate(s.getDate()+1);
-  const e=new Date(s);e.setDate(e.getDate()+13);
-  const f=d=>String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0');
-  return f(s)+'–'+f(e);
+  h+='<tr class="note-row"><td><b>诊断核心结论</b></td><td colspan="2" class="mini">对应报告提取</td>';
+  columns.forEach(p=>{h+='<td><div class="note-div">'+(p?escapeHtml(p.conclusion):'')+'</div></td>'});
+  box.innerHTML=h+'</tr></tbody></table>';
 }
 
 /* ================== 启动 ================== */
