@@ -124,10 +124,15 @@ details.fillbox[open] summary::before{content:"▾"}
 .ring-h td{background:var(--tint);font-weight:700;color:var(--ink2);font-size:12px;letter-spacing:1px}
 .callout{background:var(--amber-bg);color:var(--amber);font-size:12px;padding:8px 12px;border-left:3px solid var(--amber);border-radius:4px;margin-bottom:10px}
 .sub-t{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:8px}
-.card.compact{padding:10px 14px}
-.card.compact .sub-t{margin-bottom:4px}
-.card.compact .tbl th{padding:5px 10px}
-.card.compact .tbl td{padding:5px 10px}
+.card.compact{padding:8px 14px 6px}
+.card.compact .tbl{font-size:12.5px}
+.card.compact .tbl th{padding:4px 10px;font-size:11.5px}
+.card.compact .tbl td{padding:4px 10px}
+.card.compact .tbl tr.sub td:first-child{padding-left:24px}
+.card.compact .tbl tr:last-child td{border-bottom:0}
+.card.compact .bar{height:6px}
+.card.compact .bar b{top:-2px;bottom:-2px}
+.card.compact .mini{font-size:11.5px;line-height:1.5}
 .big{font-size:30px;font-weight:700;line-height:1.2;margin:6px 0 2px;color:var(--accent)}
 .big small{font-size:13px;font-weight:600;color:var(--ink2);margin-left:4px}
 .q-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -260,7 +265,6 @@ th.cur-th{background:var(--accent);color:#fff}
   <div class="sec">
     <div class="sec-h"><span class="no">a</span><h2>实际生意进度与广告消耗 · 费比监控</h2><span class="sub">先看生意和消耗到哪了，再看费比是否健康</span></div>
     <div class="card compact">
-      <div class="sub-t">实际生意进度与广告消耗进度</div>
       <table class="tbl">
         <thead><tr><th class="rowh">目标项</th><th>目标</th><th>实际</th><th>达成率</th><th style="width:34%">进度（竖线 = 时间进度）</th><th>状态</th></tr></thead>
         <tbody>
@@ -269,7 +273,7 @@ th.cur-th{background:var(--accent);color:#fff}
           <tr class="sub"><td>广告日耗（日均）</td><td class="ph">—</td><td class="ph">—</td><td class="ph">—</td><td class="ph">—</td><td><span class="chip info">环比上升</span></td></tr>
         </tbody>
       </table>
-      <div class="mini" style="margin-top:6px">竖线 = 时间进度 · 本层只看总 GSV 进度，自营 / 分销 GSV 进度留到三环四力模块</div>
+      <div class="mini">竖线 = 时间进度 · 本层只看总 GSV 进度，自营 / 分销 GSV 进度留到三环四力模块</div>
     </div>
     <div class="card">
       <div class="sub-t">费比达成（两种口径）</div>
