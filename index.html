@@ -123,6 +123,7 @@ details.fillbox[open] summary::before{content:"▾"}
 .dir.up{color:var(--red)} .dir.down{color:var(--green)} .dir.flat{color:var(--ink3)}
 .ring-h td{background:var(--tint);font-weight:700;color:var(--ink2);font-size:12px;letter-spacing:1px}
 .callout{background:var(--amber-bg);color:var(--amber);font-size:12px;padding:8px 12px;border-left:3px solid var(--amber);border-radius:4px;margin-bottom:10px}
+.sub-t{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:8px}
 tr.force-h td{background:#F3F6FA;font-weight:700;color:var(--ink)}
 tr.force-h td .diag{font-weight:400;color:var(--ink3);font-size:12px;margin-left:10px}
 .act-name{width:230px}
@@ -228,8 +229,21 @@ th.cur-th{background:var(--accent);color:#fff}
   <div class="client-head" id="cHead"></div>
 
   <div class="sec">
-    <div class="sec-h"><span class="no">a</span><h2>费比情况</h2><span class="sub">三种口径 · 分子逐项标来源</span></div>
+    <div class="sec-h"><span class="no">a</span><h2>GSV 目标达成与费比达成</h2><span class="sub">先看生意目标到哪了，再看费比是否健康</span></div>
     <div class="card">
+      <div class="sub-t">GSV 目标达成</div>
+      <table class="tbl">
+        <thead><tr><th class="rowh">目标项</th><th>目标</th><th>实际</th><th>达成率</th><th style="width:32%">进度（竖线 = 时间进度）</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td>实际生意 GSV</td><td class="ph">—</td><td class="ph">—</td><td class="ph">—</td><td><div class="bar"><i style="width:58%"></i><b style="left:66%"></b></div></td><td><span class="chip warn">接近</span></td></tr>
+          <tr class="sub"><td>自营 GSV</td><td class="ph">—</td><td class="ph">—</td><td class="ph">—</td><td><div class="bar"><i style="width:50%"></i></div></td><td><span class="chip bad">落后</span></td></tr>
+          <tr class="sub"><td>合作 / 分销 GSV</td><td class="ph">—</td><td class="ph">—</td><td class="ph">—</td><td><div class="bar"><i style="width:70%"></i></div></td><td><span class="chip ok">领先</span></td></tr>
+        </tbody>
+      </table>
+      <div class="legend"><span>达成 = 蓝色条；竖线 = 时间进度（周期已过去多少）</span><span>目标与实际数值不在 Demo 展示</span></div>
+    </div>
+    <div class="card">
+      <div class="sub-t">费比达成（三种口径）</div>
       <table class="tbl">
         <thead><tr><th class="rowh">费比口径</th><th>公式</th><th>分子构成（本期）</th><th>分母（本期）</th><th>本双周</th><th>上双周</th><th>变化</th><th>客户上限</th><th>判定</th></tr></thead>
         <tbody id="ratioTbody"></tbody>
@@ -269,7 +283,7 @@ th.cur-th{background:var(--accent);color:#fff}
   </div>
 
   <div class="sec">
-    <div class="sec-h"><span class="no">b</span><h2>三环 · 双周环比变化</h2><span class="sub">统一定义：经营地盘 → 经营触点 → 商品放大 · 按双周横向排列</span>
+    <div class="sec-h"><span class="no">b</span><h2>三环 · 双周环比变化</h2><span class="sub">一环看盘 · 二环看结构与分场景进度 · 三环看商流 · 按双周横向排列</span>
       <div class="right"><span class="chip tiny mute">已支持</span>底表已有 <span class="chip tiny warn">待接入</span>数据源已有待接 <span class="chip tiny warn">客户填报</span>需客户录入</div>
     </div>
     <div class="card">
@@ -300,7 +314,7 @@ th.cur-th{background:var(--accent);color:#fff}
     <div class="sec-h"><span class="no"> </span><h2>两个看板的关系</h2></div>
     <div class="rel">
       <div><b>大盘看板 · 管全局</b>客户池总目标拆到自营 / 分销 / 广告消耗提升，再下钻到每个客户的进度、阶段和预警。回答「整体到哪了、谁掉队了」。</div>
-      <div><b>单客户看板 · 管一个客户</b>费比三种口径、三环双周环比、四力行动逐双周追踪。回答「这个客户在做什么、有没有效果」。</div>
+      <div><b>单客户看板 · 管一个客户</b>GSV 目标达成与费比达成、三环双周环比、四力行动逐双周追踪。回答「这个客户在做什么、有没有效果」。</div>
       <div><b>数据怎么流</b>平台取数 → 两个看板共用；客户填报（微信豆、佣金）→ 先在单客户看板录入 → 汇总到大盘的费比与预警。</div>
     </div>
   </div>
@@ -365,20 +379,20 @@ const CLIENTS=[
   {id:'A',name:'客户 A',seg:'预制菜',stage:'陪跑中',owner:'销售 1',
    prog:{total:.58,self:.50,dist:.70,ad:.72},time:.66,
    fill:{beans:'已填报',comm:'已填报'},ratio:{ams:'ok',invest:'warn',overall:'bad'},   plan:PLAN_A,
-   ring:{deal:'up',refund:'down',scene:'up',channel:'flat',subsidy:'flat',shop:'up',persona:'na',liveall:'up',funnel:'up',livebench:'na',dabo:'flat',shortvideo:'up',adflow:'up',trbench:'na'},
+   ring:{gsv:'up',refund:'down',selfg:'up',coopg:'flat',zibo:'up',dabo:'flat',shortvideo:'up',card:'up',daycost:'up',roi:'down',links:'flat'},
    alerts:[{lv:'严重',type:'费比',text:'综合费比超出客户上限',rule:'综合费比 > 客户上限',time:'本双周 · 第 2 次刷新',st:'未处理'},
            {lv:'提示',type:'数据填报',text:'上双周微信豆填报后未再更新',rule:'填报时间早于本双周',time:'本双周 · 第 1 次刷新',st:'已处理'}]},
   {id:'B',name:'客户 B',seg:'休闲食品',stage:'陪跑中',owner:'销售 2',
    prog:{total:.40,self:.36,dist:.46,ad:.44},time:.66,
    fill:{beans:'未填报',comm:'已填报'},ratio:{ams:'ok',invest:'na',overall:'warn'},   plan:PLAN_B,
-   ring:{deal:'down',refund:'up',scene:'down',channel:'down',subsidy:'flat',shop:'down',persona:'na',liveall:'down',funnel:'down',livebench:'na',dabo:'down',shortvideo:'up',adflow:'down',trbench:'na'},
+   ring:{gsv:'down',refund:'up',selfg:'down',coopg:'down',zibo:'down',dabo:'down',shortvideo:'up',card:'flat',daycost:'down',roi:'flat',links:'flat'},
    alerts:[{lv:'严重',type:'目标进度',text:'总目标达成落后时间进度',rule:'达成率 < 时间进度',time:'本双周 · 第 2 次刷新',st:'未处理'},
            {lv:'警告',type:'数据填报',text:'本双周微信豆未填报，投放费比无法计算',rule:'当前双周填报为空',time:'本双周 · 第 1 次刷新',st:'未处理'},
            {lv:'警告',type:'行动停滞',text:'行动「达人 / KOC 矩阵拓展」连续双周受阻',rule:'同一行动受阻 ≥ 2 个双周',time:'上双周 · 第 3 次刷新',st:'未处理'}]},
   {id:'C',name:'客户 C',seg:'冲调谷物',stage:'执行中',owner:'销售 1',
    prog:{total:.64,self:.60,dist:.70,ad:.58},time:.55,
    fill:{beans:'未填报',comm:'未填报'},ratio:{ams:'ok',invest:'na',overall:'na'},   plan:PLAN_C,
-   ring:{deal:'up',refund:'flat',scene:'up',channel:'up',subsidy:'flat',shop:'up',persona:'na',liveall:'up',funnel:'up',livebench:'na',dabo:'up',shortvideo:'up',adflow:'up',trbench:'na'},
+   ring:{gsv:'up',refund:'flat',selfg:'up',coopg:'up',zibo:'up',dabo:'up',shortvideo:'up',card:'down',daycost:'up',roi:'up',links:'up'},
    alerts:[{lv:'提示',type:'数据填报',text:'首次填报未完成，投放费比 / 综合费比待补',rule:'当前双周填报为空',time:'本双周 · 第 1 次刷新',st:'未处理'}]},
   {id:'D',name:'客户 D',seg:'素食',stage:'诊断中',owner:'销售 3',
    prog:{total:.30,self:.28,dist:.34,ad:.31},time:.40,
@@ -545,22 +559,20 @@ function renderRatio(c){
 function saveFill(){cur().fill={beans:'已填报',comm:'已填报'};renderClient();renderClients();renderAlerts()}
 
 const RING=[
-  ['一环 · 经营地盘｜生意的基本面',null],
-  {n:'1.1 整体成交：GMV / 成交人数 / 订单 / 退款',k:'deal',line:'对照周期目标',st:'auto'},
-  {n:'1.2 分场景成交：直播 / 短视频 / 货架',k:'scene',line:'占比对照一级标杆',st:'auto'},
-  {n:'1.3 分销售渠道成交：自营 vs 分销',k:'channel',line:'看自营占比是否回到健康区间',st:'auto'},
-  {n:'1.4 补贴优惠：券 / 金币抵扣与撬动比',k:'subsidy',line:'撬动比对照二级标杆',st:'auto'},
-  {n:'1.5 小店成交（矩阵店）',k:'shop',line:'分小店成交对比',st:'auto'},
-  {n:'1.6 成交用户画像',k:'persona',line:'成交 / 看播 / 曝光人群对比',st:'auto'},
-  ['二环 · 经营触点｜内容触达与承接',null],
-  {n:'2.1 直播整体数据：自播 / 达播',k:'liveall',line:'对照一级标杆',st:'auto'},
-  {n:'2.2 自播漏斗 + 互动 + ROI',k:'funnel',line:'漏斗各环节转化对照客户目标',st:'auto'},
-  {n:'2.2a 直播行业 benchmark 对照',k:'livebench',line:'待接入后开对标',st:'todo'},
-  {n:'2.3 达播板块：账号级成交',k:'dabo',line:'看达播链路是否恢复',st:'auto'},
-  {n:'2.4 短视频板块：效率 / 转化',k:'shortvideo',line:'对照一级标杆',st:'auto'},
-  ['三环 · 商流放大｜付费流量放大',null],
-  {n:'3.1 加热流量 & 广告流量：GPM / ROI / 花费',k:'adflow',line:'TR（广告+豆子 / 总 GMV）对照客户上限',st:'fill'},
-  {n:'3.1a TR 行业水位对标',k:'trbench',line:'待接入后开对标',st:'todo'}
+  ['一环 · 生意基本盘',null],
+  {n:'实际生意 GSV',k:'gsv',line:'对照周期目标',st:'auto'},
+  {n:'退货率（周同比）',k:'refund',line:'对照一级标杆',st:'auto'},
+  ['二环 · 经营结构（自营 / 合作 / 分场景）',null],
+  {n:'自营 GSV（环比）',k:'selfg',line:'看自营盘是否回稳',st:'auto'},
+  {n:'合作 GSV（环比）',k:'coopg',line:'看达播链路是否恢复',st:'auto'},
+  {n:'自播 GSV 进度',k:'zibo',line:'对照分场景目标',st:'auto'},
+  {n:'达播 GSV 进度',k:'dabo',line:'对照分场景目标',st:'auto'},
+  {n:'短视频 GSV 进度',k:'shortvideo',line:'对照分场景目标',st:'auto'},
+  {n:'订单与卡包等 GSV 进度',k:'card',line:'对照分场景目标',st:'auto'},
+  ['三环 · 商流放大',null],
+  {n:'广告投放日耗（环比）',k:'daycost',line:'对照广告消耗提升目标',st:'auto'},
+  {n:'广告 ROI',k:'roi',line:'对照客户目标',st:'auto'},
+  {n:'各链路占比',k:'links',line:'看投放结构是否过度集中',st:'auto'}
 ];
 const DIR={up:['↑ 上升','up'],down:['↓ 下降','down'],flat:['→ 持平','flat'],na:['—','flat']};
 const ST_CHIP={auto:['已支持','mute'],fill:['已支持 · 客户填报','warn'],todo:['待接入','warn'],none:['无数据源','bad']};
@@ -571,7 +583,7 @@ function renderRing(c){
   RING.forEach(r=>{
     if(Array.isArray(r)){h+='<tr class="ring-h"><td colspan="'+(ps+4)+'">'+r[0]+'</td></tr>';return}
     const d=DIR[c.ring[r.k]||'na'];
-    const judge={deal:'ok',refund:'warn',scene:'ok',channel:'warn',subsidy:'mute',shop:'mute',persona:'mute',liveall:'ok',funnel:'ok',dabo:'warn',shortvideo:'ok',adflow:'ok'}[r.k]||'mute';
+    const judge={gsv:'ok',refund:'warn',selfg:'ok',coopg:'warn',zibo:'ok',dabo:'warn',shortvideo:'ok',card:'mute',daycost:'ok',roi:'warn',links:'mute'}[r.k]||'mute';
     const sc=ST_CHIP[r.st];
     h+='<tr><td style="padding-left:28px">'+r.n+'</td>'+
       Array.from({length:ps}).map(()=>'<td class="ph">—</td>').join('')+
