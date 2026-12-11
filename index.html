@@ -124,6 +124,17 @@ details.fillbox[open] summary::before{content:"▾"}
 .ring-h td{background:var(--tint);font-weight:700;color:var(--ink2);font-size:12px;letter-spacing:1px}
 .callout{background:var(--amber-bg);color:var(--amber);font-size:12px;padding:8px 12px;border-left:3px solid var(--amber);border-radius:4px;margin-bottom:10px}
 .sub-t{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:8px}
+.big{font-size:30px;font-weight:700;line-height:1.2;margin:6px 0 2px;color:var(--accent)}
+.big small{font-size:13px;font-weight:600;color:var(--ink2);margin-left:4px}
+.q-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.q-n{font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.q-names{font-size:11px;color:var(--ink3);margin-top:6px}
+#trackCard{overflow-x:auto}
+td.slot{min-width:180px}
+.sum{display:block;font-size:12px;line-height:1.5;color:var(--ink2);margin-top:3px}
+.sum.is-off{color:var(--ink3)}
+label.sum-l{display:flex;align-items:flex-start;gap:6px;font-size:12px;cursor:pointer}
+label.sum-l input{margin-top:3px;flex:none}
 .upwrap{display:grid;grid-template-columns:1fr 1.4fr;gap:22px}
 .upbox{border:2px dashed var(--line-2,var(--line));border-radius:8px;padding:18px;text-align:center;color:var(--ink2);font-size:13px;cursor:pointer;background:var(--tint)}
 .upbox:hover{border-color:var(--accent);color:var(--accent)}
@@ -206,7 +217,7 @@ th.cur-th{background:var(--accent);color:#fff}
   </div>
 
   <div class="sec">
-    <div class="sec-h"><span class="no">三</span><h2>各客户进度</h2><span class="sub">客户提交完目标与费比后，落入 GMV × TR 四象限 · 点「展开」看单客户拆解</span></div>
+    <div class="sec-h"><span class="no">三</span><h2>各客户进度</h2><span class="sub">数据来自生意目标底表，客户聚合到 GMV × TR 四象限 · 本层只看总 GSV 进度</span></div>
     <div class="card">
       <div class="sub-t">GMV × TR 四象限定位</div>
       <div class="quad" id="quadGrid"></div>
@@ -214,13 +225,13 @@ th.cur-th{background:var(--accent);color:#fff}
       <div class="legend">
         <span><b>GMV 轴</b>：≥ 500 万 = 高 GMV，&lt; 500 万 = 低 GMV</span>
         <span><b>TR 轴</b>：按客户自己的费比要求看实际达成进度——实际费比低于上限 = 高 TR，高于上限 = 低 TR</span>
-        <span>提交完目标与费比的客户才落象限</span>
+        <span>可拉取到目标数据的客户全部归入象限，每象限聚合展示</span>
       </div>
     </div>
     <div class="card">
       <table class="tbl">
         <thead><tr>
-          <th>客户</th><th>阶段</th><th>总目标</th><th>自营</th><th>分销</th><th>广告消耗提升</th>
+          <th>客户</th><th>阶段</th><th>总目标</th><th>广告消耗提升</th>
           <th>本双周费比填报</th><th>GMV × TR</th><th>预警</th><th></th>
         </tr></thead>
         <tbody id="clientTbody"></tbody>
@@ -250,11 +261,9 @@ th.cur-th{background:var(--accent);color:#fff}
         <thead><tr><th class="rowh">目标项</th><th>目标</th><th>实际</th><th>达成率</th><th style="width:32%">进度（竖线 = 时间进度）</th><th>状态</th></tr></thead>
         <tbody>
           <tr class="grp"><td>实际生意 GSV</td><td class="ph">—</td><td class="ph">—</td><td class="ph">—</td><td><div class="bar"><i style="width:58%"></i><b style="left:66%"></b></div></td><td><span class="chip warn">接近</span></td></tr>
-          <tr class="sub"><td>自营 GSV</td><td class="ph">—</td><td class="ph">—</td><td class="ph">—</td><td><div class="bar"><i style="width:50%"></i></div></td><td><span class="chip bad">落后</span></td></tr>
-          <tr class="sub"><td>合作 / 分销 GSV</td><td class="ph">—</td><td class="ph">—</td><td class="ph">—</td><td><div class="bar"><i style="width:70%"></i></div></td><td><span class="chip ok">领先</span></td></tr>
         </tbody>
       </table>
-      <div class="legend"><span>达成 = 蓝色条；竖线 = 时间进度（周期已过去多少）</span><span>目标与实际数值不在 Demo 展示</span></div>
+      <div class="legend"><span>达成 = 蓝色条；竖线 = 时间进度（周期已过去多少）</span><span>本层只看总 GSV 进度；自营 / 分销 GSV 进度暂不展开，留到三环四力模块</span></div>
     </div>
     <div class="card">
       <div class="sub-t">广告消耗进度</div>
@@ -340,7 +349,7 @@ th.cur-th{background:var(--accent);color:#fff}
     </div>
     <div class="card" id="trackCard"></div>
     <div class="legend">
-      <span><span class="chip tiny mute">空白</span>该双周未选</span>
+      <span><span class="chip tiny mute">空白</span>该双周未选</span><span>一句话摘要 = 本双周这个动作具体要做的事</span>
       <span><span class="chip tiny info">待启动</span><span class="chip tiny info">进行中</span><span class="chip tiny ok">已完成</span><span class="chip tiny bad">受阻</span>行动状态</span>
       <span>已锁定的双周不可改；只有「当前双周」这一列可以勾选和改状态</span>
     </div>
@@ -349,7 +358,7 @@ th.cur-th{background:var(--accent);color:#fff}
   <div class="sec">
     <div class="sec-h"><span class="no"> </span><h2>两个看板的关系</h2></div>
     <div class="rel">
-      <div><b>大盘看板 · 管全局</b>三步启动流程（数据接入 → 目标回传 → 诊断回传）、客户池总目标拆到自营 / 分销 / 广告消耗提升，再下钻到每个客户的进度。回答「整体到哪了、谁掉队了」。</div>
+      <div><b>大盘看板 · 管全局</b>三步启动流程（数据接入 → 目标回传 → 诊断回传）、客户池总 GSV 与广告消耗进度、四象限聚合，再下钻到每个客户的进度。回答「整体到哪了、谁掉队了」。</div>
       <div><b>单客户看板 · 管一个客户</b>实际生意进度与广告消耗、费比监控、三环双周环比、销售上传诊断报告后圈选四力行动。回答「这个客户在做什么、有没有效果」。</div>
       <div><b>数据怎么流</b>平台取数 → 两个看板共用；客户填报（微信豆、佣金）→ 先在单客户看板录入 → 汇总到大盘的费比与预警。</div>
     </div>
@@ -360,11 +369,10 @@ th.cur-th{background:var(--accent);color:#fff}
 <script>
 /* ================== 基础数据 ================== */
 const ONBOARD=[
-  {name:'① 客户数据接入',d:'经营户接入（BOP 全域洞察取数）＋ 如翼接入（5R / 人群资产），接入后自动取数'},
-  {name:'② 生意目标回传',d:'客户录入 GMV / 消耗 / 费比上限（客户信息表）'},
-  {name:'③ 诊断回传',d:'销售完成三环四力诊断并上传报告，进入双周陪跑'}
+  {name:'① 客户数据接入',d:'按经营户维度统计已对接经营户底数：只展示汇总总数，不展示单个客户明细'},
+  {name:'② 生意目标回传',d:'数据来自生意目标底表；所有可拉取客户归入 GMV × TR 象限（每象限聚合多家客户）'},
+  {name:'③ 诊断回传',d:'自动识别客户是否已在监控看板上传诊断报告；上传后按报告内容自动匹配「四力」分类'}
 ];
-const ONBOARD_DONE={0:['A','B','C','D'],1:['A','B','C'],2:['A','B']};
 const STAGE_DESC={'待启动':'已入池，未开始诊断','诊断中':'客户信息表回收、三环四力诊断中','执行中':'诊断完成，首个双周行动已勾选','陪跑中':'逐双周行动 + 复盘迭代','已结项':'周期结束，已做结项复盘'};
 const STATUSES=['待启动','进行中','已完成','受阻'];
 
@@ -393,6 +401,25 @@ const ACTIONS=[
   {id:'b4',f:'brand',name:'互选达人效果分析',lever:'经营抓手',kpi:'互选 ROI ↑'}
 ];
 const act=id=>ACTIONS.find(a=>a.id===id);
+/* 每个行动的「一句话摘要」：本双周这个动作具体要做的事 */
+const ACT_SUM={
+  g1:'本双周按价格带重新组货，淘汰滞销规格',
+  g2:'本双周锁定退款率 Top SKU，逐个定整改动作',
+  g3:'本双周从分层 GPM 里选 1–2 个单品集中打爆',
+  g4:'本双周把优质商品接入广告推荐标签，给流量倾斜',
+  c1:'本双周按自播漏斗最弱环节改话术和排品',
+  c2:'本双周给大场打标，复盘跨场差异',
+  c3:'本双周定自营短视频的选题和发布节奏',
+  c4:'本双周清理低过审率素材，按 3s 跳出率迭代',
+  a1:'本双周补齐主体、账户和素材的基建缺口',
+  a2:'本双周拆掉单渠道过度集中，分散到 2–3 个渠道',
+  a3:'本双周校准出价，把 ROI 拉回盈亏线以上',
+  a4:'本双周锁定节点排期，提前备好素材和预算',
+  b1:'本双周复盘 5R 各层流转，找 R3 转化缺口',
+  b2:'本双周盯新客的量、价、渠道三要素，补最弱一项',
+  b3:'本双周圈出 R4 机会人群，和大盘画像做差异',
+  b4:'本双周复盘互选达人 ROI，决定续约或换人'
+};
 
 // 双周计划：sel = {行动id: 状态}
 function P(range,sel,note){return {range,sel,note}}
@@ -427,19 +454,33 @@ const CLIENTS=[
            {lv:'警告',type:'行动停滞',text:'行动「达人 / KOC 矩阵拓展」连续双周受阻',rule:'同一行动受阻 ≥ 2 个双周',time:'上双周 · 第 3 次刷新',st:'未处理'}]},
   {id:'C',name:'客户 C',seg:'冲调谷物',stage:'执行中',owner:'销售 1',
    prog:{total:.64,self:.60,dist:.70,ad:.58},time:.55,
-   fill:{beans:'未填报',comm:'未填报'},ratio:{invest:'na',overall:'na'},   plan:PLAN_C,quadrant:{gmv:false,tr:null},
+   fill:{beans:'未填报',comm:'未填报'},ratio:{invest:'na',overall:'na'},   plan:PLAN_C,quadrant:{gmv:true,tr:true},
    ring:{refund:'flat',live:'up',shortvideo:'up',otherscene:'down',daycost:'up',roi:'up',linklive:'up',linkstore:'up',linkheat:'up'},
    alerts:[{lv:'提示',type:'数据填报',text:'首次填报未完成，投放费比 / 综合费比待补',rule:'当前双周填报为空',time:'本双周 · 第 1 次刷新',st:'未处理'}]},
   {id:'D',name:'客户 D',seg:'素食',stage:'诊断中',owner:'销售 3',
    prog:{total:.30,self:.28,dist:.34,ad:.31},time:.40,
-   fill:{beans:'未填报',comm:'未填报'},ratio:{ams:'ok',invest:'na',overall:'na'},plan:noPlan,
+   fill:{beans:'未填报',comm:'未填报'},ratio:{invest:'na',overall:'na'},plan:noPlan,quadrant:{gmv:false,tr:true},
    ring:{},alerts:[]},
   {id:'E',name:'客户 E',seg:'冲调谷物',stage:'待启动',owner:'销售 3',
-   prog:{},time:0,fill:{beans:'未填报',comm:'未填报'},ratio:{ams:'na',invest:'na',overall:'na'},plan:noPlan,
+   prog:{},time:0,fill:{beans:'未填报',comm:'未填报'},ratio:{invest:'na',overall:'na'},plan:noPlan,
    ring:{},alerts:[]},
   {id:'F',name:'客户 F',seg:'休闲食品',stage:'已结项',owner:'销售 2',
    prog:{total:.90,self:.88,dist:.94,ad:.86},time:1,
    fill:{beans:'已填报',comm:'已填报'},ratio:{invest:'ok',overall:'ok'},plan:noPlan,quadrant:{gmv:true,tr:true},
+   alerts:[]},
+  {id:'G',name:'客户 G',seg:'休闲食品',stage:'执行中',owner:'销售 2',
+   prog:{total:.52,ad:.60},time:.55,
+   fill:{beans:'未填报',comm:'未填报'},ratio:{invest:'na',overall:'na'},plan:PLAN_C,quadrant:{gmv:false,tr:false},
+   ring:{refund:'up',live:'flat',shortvideo:'up',otherscene:'flat',daycost:'down',roi:'flat',linklive:'flat',linkstore:'up',linkheat:'flat'},
+   alerts:[]},
+  {id:'H',name:'客户 H',seg:'素食',stage:'执行中',owner:'销售 3',
+   prog:{total:.60,ad:.55},time:.55,
+   fill:{beans:'已填报',comm:'已填报'},ratio:{invest:'warn',overall:'warn'},plan:PLAN_B,quadrant:{gmv:true,tr:false},
+   ring:{refund:'down',live:'down',shortvideo:'up',otherscene:'flat',daycost:'up',roi:'flat',linklive:'down',linkstore:'down',linkheat:'flat'},
+   alerts:[]},
+  {id:'I',name:'客户 I',seg:'冲调谷物',stage:'诊断中',owner:'销售 1',
+   prog:{total:.44,ad:.40},time:.50,
+   fill:{beans:'未填报',comm:'未填报'},ratio:{invest:'na',overall:'na'},plan:noPlan,quadrant:{gmv:false,tr:true},
    ring:{},alerts:[]}
 ];
 
@@ -474,9 +515,7 @@ function renderPool(){
   const avg=k=>has.reduce((s,c)=>s+c.prog[k],0)/has.length;
   const tm=has.reduce((s,c)=>s+c.time,0)/has.length;
   const rows=[
-    {n:'GMV 总目标',k:'total',c:'grp'},
-    {n:'自营 GMV 目标',k:'self',c:'sub'},
-    {n:'分销 GMV 目标',k:'dist',c:'sub'},
+    {n:'GMV 总目标',k:'total',c:'grp',note:'本层只看总 GSV 进度，自营 / 分销拆分留到三环四力模块'},
     {n:'广告消耗提升目标',k:'ad',c:'grp',note:'ADQ + 小店广告'}
   ];
   document.getElementById('poolTbody').innerHTML=rows.map(r=>
@@ -494,8 +533,6 @@ function renderClients(){
     h+='<tr><td><b style="color:var(--accent);cursor:pointer" onclick="selectClient(\''+c.id+'\');show(\'c\')">'+c.name+'</b><div class="mini">'+c.seg+' · '+c.owner+'</div></td>'+
       '<td><span class="chip '+(c.stage==='陪跑中'||c.stage==='执行中'?'info':c.stage==='已结项'?'ok':'mute')+'">'+c.stage+'</span></td>'+
       '<td>'+(has?bar(p.total,t):'<span class="ph">—</span>')+'</td>'+
-      '<td>'+(has?bar(p.self):'<span class="ph">—</span>')+'</td>'+
-      '<td>'+(has?bar(p.dist):'<span class="ph">—</span>')+'</td>'+
       '<td>'+(has?bar(p.ad):'<span class="ph">—</span>')+'</td>'+
       '<td><span class="chip '+(c.fill.beans==='已填报'&&c.fill.comm==='已填报'?'ok':'warn')+'">'+(c.fill.beans==='已填报'&&c.fill.comm==='已填报'?'已填报':'未完成')+'</span></td>'+
       '<td>'+quadChip(c)+'</td>'+
@@ -505,9 +542,9 @@ function renderClients(){
       const last=c.plan[c.plan.length-1];
       const acts=last&&last.sel?Object.keys(last.sel).map(id=>'<span class="chip tiny info">'+act(id).name+'</span>').join(' '):'<span class="mini">诊断未完成，尚未勾选行动</span>';
       const rc=c.ratio;
-      h+='<tr class="detail"><td colspan="10"><div class="detail-grid">'+
+      h+='<tr class="detail"><td colspan="8"><div class="detail-grid">'+
         '<div><div class="t">目标 vs 时间进度（竖线为时间进度）</div>'+
-          ['total|总目标','self|自营','dist|分销','ad|广告消耗提升'].map(x=>{const [k,n]=x.split('|');return '<div class="blk"><span>'+n+'</span>'+(p[k]!=null?bar(p[k],t,p[k]>=t?'ahead':'lag'):'<span class="ph">—</span>')+'</div>'}).join('')+'</div>'+
+          ['total|总目标','ad|广告消耗提升'].map(x=>{const [k,n]=x.split('|');return '<div class="blk"><span>'+n+'</span>'+(p[k]!=null?bar(p[k],t,p[k]>=t?'ahead':'lag'):'<span class="ph">—</span>')+'</div>'}).join('')+'</div>'+
         '<div><div class="t">费比（本双周）</div>'+
           '<div class="blk"><span>投放费比</span>'+ratioChip(rc.invest)+'</div>'+
           '<div class="blk"><span>综合费比</span>'+ratioChip(rc.overall)+'</div>'+
@@ -523,29 +560,43 @@ function ratioChip(k){const c=CH[k];return '<span class="chip '+c[1]+'">'+c[0]+'
 /* ---------- GMV × TR 四象限 ---------- */
 function quadKey(q){ if(!q||q.tr==null) return null; return (q.gmv?'h':'l')+(q.tr?'h':'l') }
 const QUAD_META={hh:['高 GMV · 高 TR','优质客户 · 维持放大','q-ok','ok'],lh:['低 GMV · 高 TR','小盘高效 · 放量机会','q-info','info'],hl:['高 GMV · 低 TR','大盘低效 · 降本提效','q-warn','warn'],ll:['低 GMV · 低 TR','双低客户 · 优先诊断','q-bad','bad']};
-function quadChip(c){const k=quadKey(c.quadrant); if(!k)return '<span class="chip mute">待提交</span>'; const m=QUAD_META[k]; return '<span class="chip '+m[3]+'">'+m[0]+'</span>'}
+function quadChip(c){const k=quadKey(c.quadrant); if(!k)return '<span class="chip mute">未接入</span>'; const m=QUAD_META[k]; return '<span class="chip '+m[3]+'">'+m[0]+'</span>'}
 function renderQuad(){
   const by={hh:[],lh:[],hl:[],ll:[]},pending=[];
   CLIENTS.forEach(c=>{const k=quadKey(c.quadrant); if(k)by[k].push(c); else pending.push(c)});
-  const cell=(k)=>{const m=QUAD_META[k];const cs=by[k];
-    return '<div class="q '+m[2]+'"><b>'+m[0]+'</b><span class="mini">'+m[1]+'</span>'+
-      (cs.length?cs.map(c=>'<span class="c" onclick="selectClient(\''+c.id+'\');show(\'c\')">'+c.name+'</span>').join(''):'<span class="mini">暂无</span>')+'</div>'};
+  const QBAR={hh:72,lh:55,hl:60,ll:42};
+  const cell=(k)=>{const m=QUAD_META[k],cs=by[k];
+    return '<div class="q '+m[2]+'"><div class="q-top"><b>'+m[0]+'</b><span class="q-n">'+cs.length+' 家客户</span></div><span class="mini">'+m[1]+'</span>'+
+      '<div class="bar"><i style="width:'+QBAR[k]+'%"></i><b style="left:66%"></b></div>'+
+      '<div class="mini">象限总 GSV 进度（竖线 = 时间进度）</div>'+
+      '<div class="q-names">'+cs.map(c=>c.name).join(' · ')+'</div></div>'};
   document.getElementById('quadGrid').innerHTML=cell('lh')+cell('hh')+cell('ll')+cell('hl');
-  document.getElementById('quadPending').innerHTML=pending.length?'未落象限（未提交目标 / 费比）：'+pending.map(c=>c.name+'（'+c.stage+'）').join('、'):'';
+  document.getElementById('quadPending').innerHTML=pending.length?'未归入象限（未接入 / 无目标数据）：'+pending.map(c=>c.name).join('、'):'';
 }
 function toggle(id){open[id]=!open[id];renderClients()}
 
 /* ---------- 一：陪跑启动流程 ---------- */
 function renderOnboard(){
+  const connected=CLIENTS.filter(c=>c.quadrant);            // 已对接经营户
+  const withTarget=CLIENTS.filter(c=>c.prog.total!=null);    // 生意目标底表可拉取
+  const diag=CLIENTS.filter(c=>c.plan[0]);                    // 已上传诊断报告
+  const forceCnt={};FORCES.forEach(f=>forceCnt[f.key]=0);
+  diag.forEach(c=>{const ks=new Set();c.plan.forEach(p=>Object.keys(p.sel||{}).forEach(id=>ks.add(act(id).f)));ks.forEach(k=>forceCnt[k]++)});
+  const qd={hh:0,lh:0,hl:0,ll:0};connected.forEach(c=>{qd[quadKey(c.quadrant)]++});
+  const cards=[
+    {s:ONBOARD[0],n:connected.length,sub:'已对接经营户底数（汇总总数）',extra:'另有 '+(CLIENTS.length-connected.length)+' 家待接入，不展示单客户明细',bar:null},
+    {s:ONBOARD[1],n:withTarget.length,sub:'已回传生意目标，全部归入象限',extra:'象限分布：高·高 '+qd.hh+' · 低·高 '+qd.lh+' · 高·低 '+qd.hl+' · 低·低 '+qd.ll,
+     note:'本层只看总 GSV 进度；自营 / 分销拆分留到三环四力模块',bar:[.58,.66]},
+    {s:ONBOARD[2],n:diag.length,sub:'已上传诊断报告（自动识别）',extra:'按报告自动匹配四力：'+FORCES.map(f=>f.name+' '+forceCnt[f.key]+' 家').join(' · '),bar:null}
+  ];
   let h='';
-  ONBOARD.forEach((s,i)=>{
-    const done=ONBOARD_DONE[i];
-    const todo=CLIENTS.map(c=>c.id).filter(id=>!done.includes(id)).map(id=>CLIENTS.find(x=>x.id===id).name);
-    h+='<div class="stage on"><h4>'+s.name+'</h4><div class="d">'+s.d+'</div>'+
-      done.map(id=>{const c=CLIENTS.find(x=>x.id===id);return '<span class="c" onclick="selectClient(\''+c.id+'\');show(\'c\')">'+c.name+'<small>'+c.seg+' · '+c.owner+'</small></span>'}).join('')+
-      (todo.length?'<div class="mini" style="margin-top:6px">未到本步：'+todo.join('、')+'</div>':'')+
-      '</div>';
-    if(i<ONBOARD.length-1)h+='<div class="arrow">›</div>';
+  cards.forEach((c,i)=>{
+    h+='<div class="stage on"><h4>'+c.s.name+'</h4><div class="d">'+c.s.d+'</div>'+
+      '<div class="big">'+c.n+'<small>家</small></div><div class="mini">'+c.sub+'</div>'+
+      (c.bar?'<div class="bar" style="margin:8px 0 2px"><i style="width:'+(c.bar[0]*100)+'%"></i><b style="left:'+(c.bar[1]*100)+'%"></b></div><div class="mini">总 GSV 进度（竖线 = 时间进度）</div>':'')+
+      (c.note?'<div class="mini" style="margin-top:4px">'+c.note+'</div>':'')+
+      '<div class="mini" style="margin-top:4px">'+c.extra+'</div></div>';
+    if(i<cards.length-1)h+='<div class="arrow">›</div>';
   });
   document.getElementById('stageFlow').innerHTML=h;
 }
@@ -637,11 +688,11 @@ function renderTrack(c,hasPlan){
       h+='<tr><td>'+a.name+'</td><td class="mini">'+a.lever+'</td><td class="mini">'+a.kpi+'</td>';
       ps.forEach((p,i)=>{
         const s=p.sel[a.id];
-        if(i<li){h+='<td class="slot">'+slot(s)+'</td>'}
+        if(i<li){h+='<td class="slot">'+slot(s)+(s?'<div class="sum">'+ACT_SUM[a.id]+'</div>':'')+'</td>'}
         else{
           h+='<td class="slot cur-col">'+(s
-            ?'<span class="st">'+slot(s)+'</span><select onchange="setSt(\''+a.id+'\',this.value)">'+STATUSES.map(x=>'<option'+(x===s?' selected':'')+'>'+x+'</option>').join('')+'</select><br><label style="margin-top:4px"><input type="checkbox" checked onchange="toggleAct(\''+a.id+'\',this.checked)"> 本双周要做</label>'
-            :'<label><input type="checkbox" onchange="toggleAct(\''+a.id+'\',this.checked)"> 本双周要做</label>')+'</td>';
+            ?'<span class="st">'+slot(s)+'</span><select onchange="setSt(\''+a.id+'\',this.value)">'+STATUSES.map(x=>'<option'+(x===s?' selected':'')+'>'+x+'</option>').join('')+'</select><label class="sum-l"><input type="checkbox" checked onchange="toggleAct(\''+a.id+'\',this.checked)"><span class="sum">'+ACT_SUM[a.id]+'</span></label>'
+            :'<label class="sum-l"><input type="checkbox" onchange="toggleAct(\''+a.id+'\',this.checked)"><span class="sum is-off">'+ACT_SUM[a.id]+'</span></label>')+'</td>';
         }
       });
       h+='</tr>';
@@ -650,7 +701,7 @@ function renderTrack(c,hasPlan){
   h+='<tr class="note-row"><td><b>双周复盘</b></td><td colspan="2" class="mini">本期结论 → 下期调整</td>';
   ps.forEach((p,i)=>{h+='<td>'+(i<li?'<div class="note-div">'+(p.note||'<span class="ph">无</span>')+'</div>':'<textarea placeholder="本双周复盘：哪些有效、哪些下双周换掉" onchange="setNote(this.value)">'+(p.note||'')+'</textarea>')+'</td>'});
   h+='</tr></tbody></table>';
-  h+='<div class="mini" style="margin-top:10px">操作：当前列勾选要做的事、改状态、写复盘 → 点上方「锁定本双周，进入下一双周」。下一双周默认把未完成的行动延续为「进行中」，可以取消勾选换别的。</div>';
+  h+='<div class="mini" style="margin-top:10px">操作：当前列勾选要做的动作（每项带一句话摘要），选中后可改状态、写复盘 → 点上方「锁定本双周，进入下一双周」。下一双周默认把未完成的行动延续为「进行中」，可以取消勾选换别的。</div>';
   box.innerHTML=h;
 }
 function slot(s){
