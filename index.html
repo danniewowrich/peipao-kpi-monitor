@@ -33,9 +33,11 @@ select{padding:5px 8px;border:1px solid var(--line);border-radius:5px;background
 /* ---------- 顶栏 ---------- */
 .topbar{background:var(--navy-d);color:#fff;padding:12px 28px;display:flex;align-items:center;gap:24px}
 .topbar .brand{font-size:15px;font-weight:700;letter-spacing:1px}
-.topbar .nav{display:flex;gap:6px}
-.topbar .nav button{background:transparent;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.75);padding:6px 16px}
-.topbar .nav button.active{background:#fff;color:var(--navy-d);border-color:#fff;font-weight:700}
+.topbar .nav{display:flex;gap:6px;background:rgba(255,255,255,.1);padding:4px;border-radius:8px;border:1px solid rgba(255,255,255,.2)}
+.topbar .nav button{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;padding:7px 20px;border-radius:6px;font-weight:600;transition:background .15s,transform .1s}
+.topbar .nav button:hover{background:rgba(255,255,255,.34)}
+.topbar .nav button:active{transform:scale(.96)}
+.topbar .nav button.active{background:#fff;color:var(--navy-d);border-color:#fff;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.4)}
 .topbar .right{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,.7)}
 .demo-tag{background:#fff3cd;color:#7a4f01;font-size:11px;font-weight:700;padding:2px 8px;border-radius:3px;letter-spacing:1px}
 
@@ -267,8 +269,8 @@ th.cur-th{background:var(--accent);color:#fff}
   </div>
 
   <div class="sec">
-    <div class="sec-h"><span class="no">b</span><h2>三环 · 双周环比变化</h2><span class="sub">按双周横向排列，看行动有没有带来结果</span>
-      <div class="right"><span class="chip tiny mute">自动</span>平台取数 <span class="chip tiny warn">客户填报</span>依赖填报</div>
+    <div class="sec-h"><span class="no">b</span><h2>三环 · 双周环比变化</h2><span class="sub">统一定义：经营地盘 → 经营触点 → 商品放大 · 按双周横向排列</span>
+      <div class="right"><span class="chip tiny mute">已支持</span>底表已有 <span class="chip tiny warn">待接入</span>数据源已有待接 <span class="chip tiny warn">客户填报</span>需客户录入</div>
     </div>
     <div class="card">
       <div class="callout">📋 下表指标<b>仅示意</b>，可根据实际三环监控的统一维度修改</div>
@@ -280,7 +282,7 @@ th.cur-th{background:var(--accent);color:#fff}
   </div>
 
   <div class="sec">
-    <div class="sec-h"><span class="no">c</span><h2>四力行动追踪</h2><span class="sub">每双周从行动库里勾选要做的事；下一双周可延续、可换</span>
+    <div class="sec-h"><span class="no">c</span><h2>四力行动追踪</h2><span class="sub">统一定义四力：商品 → 内容 → 投放 → 品牌 · 每双周勾选行动，可延续、可换</span>
       <div class="right">
         <button onclick="stepPeriod(-1)" id="btnPrev">← 回到上一双周（演示）</button>
         <button class="primary" onclick="stepPeriod(1)" id="btnNext">锁定本双周，进入下一双周 →</button>
@@ -317,27 +319,28 @@ const STAGES=[
 const STATUSES=['待启动','进行中','已完成','受阻'];
 
 const FORCES=[
-  {key:'content',name:'内容力',diag:'诊断指向：自营内容薄弱、开播不稳定'},
-  {key:'ad',name:'投放力',diag:'诊断指向：广告渗透不足、货架链路未开'},
-  {key:'goods',name:'商品力',diag:'诊断指向：退款侵蚀、货盘结构单一'},
-  {key:'brand',name:'品牌力',diag:'诊断指向：老客复购、人群资产未经营'}
+  {key:'goods',name:'商品力',tag:'有没有值得放量的货',diag:'抓手：货架结构 / 商品健康度 / 商品竞争力 / 商品投放力 / 市场爆款参考'},
+  {key:'content',name:'内容力',tag:'是否有效表达',diag:'抓手：直播间内容力 / 短视频内容力 / 广告内容竞争力'},
+  {key:'ad',name:'投放力',tag:'能否持续获客',diag:'抓手：基建完善度 / 投放结构 & 效率 / 投放健康度与可持续性'},
+  {key:'brand',name:'品牌力',tag:'人群资产沉淀',diag:'抓手：品牌 5R 人群资产 / 新老客趋势 / 互选效果'}
 ];
 const ACTIONS=[
-  {id:'c1',f:'content',name:'自播开播管理（场次 / 时长）',lever:'经营抓手',kpi:'直播间 GMV ↑'},
-  {id:'c2',f:'content',name:'自营短视频内容建设',lever:'经营抓手',kpi:'自营短视频 GMV 占比 ↑'},
-  {id:'c3',f:'content',name:'直播间人货场与话术优化',lever:'经营抓手',kpi:'直播转化率 ↑'},
-  {id:'c4',f:'content',name:'达人 / KOC 矩阵拓展',lever:'经营抓手',kpi:'合作 GMV ↑'},
-  {id:'a1',f:'ad',name:'ADQ 账户与素材基建扩容',lever:'广告抓手',kpi:'广告消耗 ↑'},
-  {id:'a2',f:'ad',name:'微信豆加热策略优化',lever:'广告抓手',kpi:'加热 ROI ↑'},
-  {id:'a3',f:'ad',name:'小店直购（货架）广告链路开启',lever:'广告抓手',kpi:'货架 GMV ↑'},
-  {id:'a4',f:'ad',name:'大促节点投放排期',lever:'广告抓手',kpi:'节点 GMV ↑'},
-  {id:'g1',f:'goods',name:'高退款商品治理',lever:'经营抓手',kpi:'退款率 ↓'},
-  {id:'g2',f:'goods',name:'货盘 / 价格带结构调整',lever:'经营抓手',kpi:'客单价 ↑'},
-  {id:'g3',f:'goods',name:'引爆品 / 组合装打造',lever:'经营抓手',kpi:'爆品 GMV 占比 ↑'},
-  {id:'g4',f:'goods',name:'商品卡与店铺装修优化',lever:'经营抓手',kpi:'货架 GMV ↑'},
-  {id:'b1',f:'brand',name:'人群资产（5R）复盘',lever:'经营 + 广告抓手',kpi:'R3–R5 人群 ↑'},
-  {id:'b2',f:'brand',name:'老客复购 / 会员链路',lever:'经营抓手',kpi:'复购率 ↑'},
-  {id:'b3',f:'brand',name:'公私域联动引流',lever:'经营抓手',kpi:'老客 GMV 占比 ↑'}
+  {id:'g1',f:'goods',name:'货架结构：类目 / 价格带调整',lever:'经营抓手',kpi:'货盘结构健康度 ↑'},
+  {id:'g2',f:'goods',name:'商品健康度：高退款 / 高差评商品治理',lever:'经营抓手',kpi:'退款率 ↓'},
+  {id:'g3',f:'goods',name:'商品竞争力：分层 GPM 找放量单品',lever:'经营抓手',kpi:'爆品 GPM ↑'},
+  {id:'g4',f:'goods',name:'商品投放力：在投爆款 / 优质商品流量倾斜',lever:'广告抓手',kpi:'在投爆款占比 ↑'},
+  {id:'c1',f:'content',name:'直播间内容力：自播漏斗优化',lever:'经营抓手',kpi:'漏斗转化率 ↑'},
+  {id:'c2',f:'content',name:'大场管理：大场打标与跨场复盘',lever:'经营抓手',kpi:'大场 GMV 占比 ↑'},
+  {id:'c3',f:'content',name:'短视频内容力：自营内容建设',lever:'经营抓手',kpi:'短视频 GMV ↑'},
+  {id:'c4',f:'content',name:'广告内容竞争力：素材迭代与过审率治理',lever:'广告抓手',kpi:'CTR ↑ / 3s 跳出 ↓'},
+  {id:'a1',f:'ad',name:'基建：主体 / 账户 / 素材补齐',lever:'广告抓手',kpi:'基建完善度达标'},
+  {id:'a2',f:'ad',name:'投放结构 & 效率：渠道分散与优化',lever:'广告抓手',kpi:'单渠道集中度 ↓'},
+  {id:'a3',f:'ad',name:'投放健康度：出价竞争力与 ROI 可持续',lever:'广告抓手',kpi:'ROI ≥ 盈亏线'},
+  {id:'a4',f:'ad',name:'大促节点投放排期',lever:'广告抓手',kpi:'节点消耗进度 ↑'},
+  {id:'b1',f:'brand',name:'品牌 5R 人群资产复盘（R1–R5 量级与流转）',lever:'广告抓手',kpi:'R3 转化率 ↑'},
+  {id:'b2',f:'brand',name:'新老客趋势：新客三要素（量 · 价 · 渠道）',lever:'广告抓手',kpi:'广告新客渗透 ↑'},
+  {id:'b3',f:'brand',name:'机会人群：R4 vs 行业大盘画像',lever:'广告抓手',kpi:'机会人群规模 ↑'},
+  {id:'b4',f:'brand',name:'互选达人效果分析',lever:'经营抓手',kpi:'互选 ROI ↑'}
 ];
 const act=id=>ACTIONS.find(a=>a.id===id);
 
@@ -361,21 +364,21 @@ const noPlan=[null];
 const CLIENTS=[
   {id:'A',name:'客户 A',seg:'预制菜',stage:'陪跑中',owner:'销售 1',
    prog:{total:.58,self:.50,dist:.70,ad:.72},time:.66,
-   fill:{beans:'已填报',comm:'已填报'},ratio:{ams:'ok',invest:'warn',overall:'bad'},plan:PLAN_A,
-   ring:{gmv:'up',self:'flat',refund:'down',live:'up',short:'flat',shelf:'up',roi:'down'},
+   fill:{beans:'已填报',comm:'已填报'},ratio:{ams:'ok',invest:'warn',overall:'bad'},   plan:PLAN_A,
+   ring:{deal:'up',refund:'down',scene:'up',channel:'flat',subsidy:'flat',shop:'up',persona:'na',liveall:'up',funnel:'up',livebench:'na',dabo:'flat',shortvideo:'up',adflow:'up',trbench:'na'},
    alerts:[{lv:'严重',type:'费比',text:'综合费比超出客户上限',rule:'综合费比 > 客户上限',time:'本双周 · 第 2 次刷新',st:'未处理'},
            {lv:'提示',type:'数据填报',text:'上双周微信豆填报后未再更新',rule:'填报时间早于本双周',time:'本双周 · 第 1 次刷新',st:'已处理'}]},
   {id:'B',name:'客户 B',seg:'休闲食品',stage:'陪跑中',owner:'销售 2',
    prog:{total:.40,self:.36,dist:.46,ad:.44},time:.66,
-   fill:{beans:'未填报',comm:'已填报'},ratio:{ams:'ok',invest:'na',overall:'warn'},plan:PLAN_B,
-   ring:{gmv:'down',self:'down',refund:'up',live:'down',short:'up',shelf:'flat',roi:'flat'},
+   fill:{beans:'未填报',comm:'已填报'},ratio:{ams:'ok',invest:'na',overall:'warn'},   plan:PLAN_B,
+   ring:{deal:'down',refund:'up',scene:'down',channel:'down',subsidy:'flat',shop:'down',persona:'na',liveall:'down',funnel:'down',livebench:'na',dabo:'down',shortvideo:'up',adflow:'down',trbench:'na'},
    alerts:[{lv:'严重',type:'目标进度',text:'总目标达成落后时间进度',rule:'达成率 < 时间进度',time:'本双周 · 第 2 次刷新',st:'未处理'},
            {lv:'警告',type:'数据填报',text:'本双周微信豆未填报，投放费比无法计算',rule:'当前双周填报为空',time:'本双周 · 第 1 次刷新',st:'未处理'},
            {lv:'警告',type:'行动停滞',text:'行动「达人 / KOC 矩阵拓展」连续双周受阻',rule:'同一行动受阻 ≥ 2 个双周',time:'上双周 · 第 3 次刷新',st:'未处理'}]},
   {id:'C',name:'客户 C',seg:'冲调谷物',stage:'执行中',owner:'销售 1',
    prog:{total:.64,self:.60,dist:.70,ad:.58},time:.55,
-   fill:{beans:'未填报',comm:'未填报'},ratio:{ams:'ok',invest:'na',overall:'na'},plan:PLAN_C,
-   ring:{gmv:'up',self:'up',refund:'flat',live:'up',short:'up',shelf:'down',roi:'up'},
+   fill:{beans:'未填报',comm:'未填报'},ratio:{ams:'ok',invest:'na',overall:'na'},   plan:PLAN_C,
+   ring:{deal:'up',refund:'flat',scene:'up',channel:'up',subsidy:'flat',shop:'up',persona:'na',liveall:'up',funnel:'up',livebench:'na',dabo:'up',shortvideo:'up',adflow:'up',trbench:'na'},
    alerts:[{lv:'提示',type:'数据填报',text:'首次填报未完成，投放费比 / 综合费比待补',rule:'当前双周填报为空',time:'本双周 · 第 1 次刷新',st:'未处理'}]},
   {id:'D',name:'客户 D',seg:'素食',stage:'诊断中',owner:'销售 3',
    prog:{total:.30,self:.28,dist:.34,ad:.31},time:.40,
@@ -542,28 +545,39 @@ function renderRatio(c){
 function saveFill(){cur().fill={beans:'已填报',comm:'已填报'};renderClient();renderClients();renderAlerts()}
 
 const RING=[
-  ['一环 · 经营地盘',null],
-  ['全店 GMV','gmv','对照目标','自动'],['自营 GMV','self','对照自营目标','自动'],['新客数','new','对照一级标杆','自动'],['退款率','refund','对照一级 / 二级标杆','自动'],
-  ['二环 · 经营触点',null],
-  ['直播间 GMV 占比','live','对照一级标杆','自动'],['短视频 GMV 占比','short','对照一级标杆','自动'],['货架（其他场景）GMV 占比','shelf','对照二级标杆','自动'],['自播 : 达播 结构','mix','看结构是否回到健康区间','自动'],
-  ['三环 · 商流',null],
-  ['广告消耗','adspend','对照消耗提升目标','自动'],['广告 GSV ROI','roi','对照客户目标','自动'],['AMS 费比','ams','客户上限','自动'],['投放费比 / 综合费比','ratios','客户上限','客户填报']
+  ['一环 · 经营地盘｜生意的基本面',null],
+  {n:'1.1 整体成交：GMV / 成交人数 / 订单 / 退款',k:'deal',line:'对照周期目标',st:'auto'},
+  {n:'1.2 分场景成交：直播 / 短视频 / 货架',k:'scene',line:'占比对照一级标杆',st:'auto'},
+  {n:'1.3 分销售渠道成交：自营 vs 分销',k:'channel',line:'看自营占比是否回到健康区间',st:'auto'},
+  {n:'1.4 补贴优惠：券 / 金币抵扣与撬动比',k:'subsidy',line:'撬动比对照二级标杆',st:'auto'},
+  {n:'1.5 小店成交（矩阵店）',k:'shop',line:'分小店成交对比',st:'auto'},
+  {n:'1.6 成交用户画像',k:'persona',line:'成交 / 看播 / 曝光人群对比',st:'auto'},
+  ['二环 · 经营触点｜内容触达与承接',null],
+  {n:'2.1 直播整体数据：自播 / 达播',k:'liveall',line:'对照一级标杆',st:'auto'},
+  {n:'2.2 自播漏斗 + 互动 + ROI',k:'funnel',line:'漏斗各环节转化对照客户目标',st:'auto'},
+  {n:'2.2a 直播行业 benchmark 对照',k:'livebench',line:'待接入后开对标',st:'todo'},
+  {n:'2.3 达播板块：账号级成交',k:'dabo',line:'看达播链路是否恢复',st:'auto'},
+  {n:'2.4 短视频板块：效率 / 转化',k:'shortvideo',line:'对照一级标杆',st:'auto'},
+  ['三环 · 商流放大｜付费流量放大',null],
+  {n:'3.1 加热流量 & 广告流量：GPM / ROI / 花费',k:'adflow',line:'TR（广告+豆子 / 总 GMV）对照客户上限',st:'fill'},
+  {n:'3.1a TR 行业水位对标',k:'trbench',line:'待接入后开对标',st:'todo'}
 ];
-const DIR={up:['↑ 上升','up'],down:['↓ 下降','down'],flat:['→ 持平','flat'],bad:['↑ 上升','up'],na:['—','flat']};
+const DIR={up:['↑ 上升','up'],down:['↓ 下降','down'],flat:['→ 持平','flat'],na:['—','flat']};
+const ST_CHIP={auto:['已支持','mute'],fill:['已支持 · 客户填报','warn'],todo:['待接入','warn'],none:['无数据源','bad']};
 function renderRing(c){
   const ps=c.plan.length||3;
   document.getElementById('ringTh').innerHTML=Array.from({length:ps}).map((_,i)=>'第 '+(i+1)+' 双周').join('</th><th>');
   let h='';
   RING.forEach(r=>{
-    if(r[1]===null){h+='<tr class="ring-h"><td colspan="'+(ps+3)+'">'+r[0]+'</td></tr>';return}
-    const d=DIR[c.ring[r[1]]||'na'];
-    const judge={gmv:'ok',self:'ok',refund:'warn',live:'ok',short:'warn',shelf:'warn',roi:'warn',ratios:'warn',ams:'ok',mix:'warn'}[r[1]];
-    h+='<tr><td style="padding-left:28px">'+r[0]+'</td>'+
+    if(Array.isArray(r)){h+='<tr class="ring-h"><td colspan="'+(ps+4)+'">'+r[0]+'</td></tr>';return}
+    const d=DIR[c.ring[r.k]||'na'];
+    const judge={deal:'ok',refund:'warn',scene:'ok',channel:'warn',subsidy:'mute',shop:'mute',persona:'mute',liveall:'ok',funnel:'ok',dabo:'warn',shortvideo:'ok',adflow:'ok'}[r.k]||'mute';
+    const sc=ST_CHIP[r.st];
+    h+='<tr><td style="padding-left:28px">'+r.n+'</td>'+
       Array.from({length:ps}).map(()=>'<td class="ph">—</td>').join('')+
       '<td><span class="dir '+d[1]+'">'+d[0]+'</span></td>'+
-      '<td class="mini">'+r[2]+'</td>'+
-      '<td><span class="chip '+(judge||'mute')+'">'+(judge==='ok'?'向好':judge==='warn'?'待改善':'—')+'</span>'+
-      (r[3]==='客户填报'?' <span class="chip tiny warn">客户填报</span>':'')+'</td></tr>';
+      '<td class="mini">'+r.line+'</td>'+
+      '<td><span class="chip '+judge+'">'+(judge==='ok'?'向好':judge==='warn'?'待改善':'—')+'</span> <span class="chip tiny '+sc[1]+'">'+sc[0]+'</span></td></tr>';
   });
   document.getElementById('ringTbody').innerHTML=h;
 }
@@ -584,7 +598,7 @@ function renderTrack(c,hasPlan){
   let h='<div class="callout">📋 下方行动项<b>仅示意</b>，根据实际四力统一核心抓手修改</div><table class="tbl"><thead><tr><th class="rowh">四力 / 行动项</th><th>抓手</th><th>验收指标</th>'+
     ps.map((p,i)=>'<th class="'+(i===li?'cur-th':'')+'">第 '+(i+1)+' 双周<br><span style="font-weight:400;font-size:11px">'+p.range+(i===li?' · 当前（可勾选）':' · 已锁定')+'</span></th>').join('')+'</tr></thead><tbody>';
   FORCES.forEach(f=>{
-    h+='<tr class="force-h"><td colspan="'+(ps.length+3)+'">'+f.name+'<span class="diag">'+f.diag+'</span></td></tr>';
+    h+='<tr class="force-h"><td colspan="'+(ps.length+3)+'">'+f.name+'｜'+f.tag+'<span class="diag">'+f.diag+'</span></td></tr>';
     ACTIONS.filter(a=>a.f===f.key).forEach(a=>{
       h+='<tr><td>'+a.name+'</td><td class="mini">'+a.lever+'</td><td class="mini">'+a.kpi+'</td>';
       ps.forEach((p,i)=>{
