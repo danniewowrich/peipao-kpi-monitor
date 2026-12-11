@@ -128,6 +128,16 @@ details.fillbox[open] summary::before{content:"▾"}
 .upbox{border:2px dashed var(--line-2,var(--line));border-radius:8px;padding:18px;text-align:center;color:var(--ink2);font-size:13px;cursor:pointer;background:var(--tint)}
 .upbox:hover{border-color:var(--accent);color:var(--accent)}
 .guide{background:var(--blue-bg);border-left:3px solid var(--blue);border-radius:4px;padding:10px 14px;font-size:13px;color:#1E40AF;line-height:1.8}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q{border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:86px}
+.q b{display:block;font-size:13px;margin-bottom:2px}
+.q > .mini{display:block;margin-bottom:6px;color:var(--ink3)}
+.q .c{display:inline-block;background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px;padding:3px 9px;margin:2px 4px 2px 0;font-size:12px;cursor:pointer}
+.q .c:hover{border-color:var(--accent);color:var(--accent)}
+.q-ok{background:var(--green-bg)} .q-ok b{color:var(--green)}
+.q-info{background:var(--blue-bg)} .q-info b{color:#1D4ED8}
+.q-warn{background:var(--amber-bg)} .q-warn b{color:var(--amber)}
+.q-bad{background:var(--red-bg)} .q-bad b{color:var(--red)}
 tr.force-h td{background:#F3F6FA;font-weight:700;color:var(--ink)}
 tr.force-h td .diag{font-weight:400;color:var(--ink3);font-size:12px;margin-left:10px}
 .act-name{width:230px}
@@ -196,12 +206,22 @@ th.cur-th{background:var(--accent);color:#fff}
   </div>
 
   <div class="sec">
-    <div class="sec-h"><span class="no">三</span><h2>各客户进度</h2><span class="sub">点「展开」看单客户拆解，点客户名进单客户看板</span></div>
+    <div class="sec-h"><span class="no">三</span><h2>各客户进度</h2><span class="sub">客户提交完目标与费比后，落入 GMV × TR 四象限 · 点「展开」看单客户拆解</span></div>
+    <div class="card">
+      <div class="sub-t">GMV × TR 四象限定位</div>
+      <div class="quad" id="quadGrid"></div>
+      <div class="mini" id="quadPending" style="margin-bottom:8px"></div>
+      <div class="legend">
+        <span><b>GMV 轴</b>：≥ 500 万 = 高 GMV，&lt; 500 万 = 低 GMV</span>
+        <span><b>TR 轴</b>：按客户自己的费比要求看实际达成进度——实际费比低于上限 = 高 TR，高于上限 = 低 TR</span>
+        <span>提交完目标与费比的客户才落象限</span>
+      </div>
+    </div>
     <div class="card">
       <table class="tbl">
         <thead><tr>
           <th>客户</th><th>阶段</th><th>总目标</th><th>自营</th><th>分销</th><th>广告消耗提升</th>
-          <th>本双周费比填报</th><th>预警</th><th></th>
+          <th>本双周费比填报</th><th>GMV × TR</th><th>预警</th><th></th>
         </tr></thead>
         <tbody id="clientTbody"></tbody>
       </table>
@@ -394,20 +414,20 @@ const noPlan=[null];
 const CLIENTS=[
   {id:'A',name:'客户 A',seg:'预制菜',stage:'陪跑中',owner:'销售 1',
    prog:{total:.58,self:.50,dist:.70,ad:.72},time:.66,
-   fill:{beans:'已填报',comm:'已填报'},ratio:{ams:'ok',invest:'warn',overall:'bad'},   plan:PLAN_A,
+   fill:{beans:'已填报',comm:'已填报'},ratio:{invest:'warn',overall:'bad'},   plan:PLAN_A,quadrant:{gmv:true,tr:false},
    ring:{refund:'down',live:'up',shortvideo:'up',otherscene:'up',daycost:'up',roi:'down',linklive:'up',linkstore:'flat',linkheat:'up'},
    alerts:[{lv:'严重',type:'费比',text:'综合费比超出客户上限',rule:'综合费比 > 客户上限',time:'本双周 · 第 2 次刷新',st:'未处理'},
            {lv:'提示',type:'数据填报',text:'上双周微信豆填报后未再更新',rule:'填报时间早于本双周',time:'本双周 · 第 1 次刷新',st:'已处理'}]},
   {id:'B',name:'客户 B',seg:'休闲食品',stage:'陪跑中',owner:'销售 2',
    prog:{total:.40,self:.36,dist:.46,ad:.44},time:.66,
-   fill:{beans:'未填报',comm:'已填报'},ratio:{ams:'ok',invest:'na',overall:'warn'},   plan:PLAN_B,
+   fill:{beans:'未填报',comm:'已填报'},ratio:{invest:'warn',overall:'warn'},   plan:PLAN_B,quadrant:{gmv:false,tr:false},
    ring:{refund:'up',live:'down',shortvideo:'up',otherscene:'flat',daycost:'down',roi:'flat',linklive:'down',linkstore:'down',linkheat:'flat'},
    alerts:[{lv:'严重',type:'目标进度',text:'总目标达成落后时间进度',rule:'达成率 < 时间进度',time:'本双周 · 第 2 次刷新',st:'未处理'},
            {lv:'警告',type:'数据填报',text:'本双周微信豆未填报，投放费比无法计算',rule:'当前双周填报为空',time:'本双周 · 第 1 次刷新',st:'未处理'},
            {lv:'警告',type:'行动停滞',text:'行动「达人 / KOC 矩阵拓展」连续双周受阻',rule:'同一行动受阻 ≥ 2 个双周',time:'上双周 · 第 3 次刷新',st:'未处理'}]},
   {id:'C',name:'客户 C',seg:'冲调谷物',stage:'执行中',owner:'销售 1',
    prog:{total:.64,self:.60,dist:.70,ad:.58},time:.55,
-   fill:{beans:'未填报',comm:'未填报'},ratio:{ams:'ok',invest:'na',overall:'na'},   plan:PLAN_C,
+   fill:{beans:'未填报',comm:'未填报'},ratio:{invest:'na',overall:'na'},   plan:PLAN_C,quadrant:{gmv:false,tr:null},
    ring:{refund:'flat',live:'up',shortvideo:'up',otherscene:'down',daycost:'up',roi:'up',linklive:'up',linkstore:'up',linkheat:'up'},
    alerts:[{lv:'提示',type:'数据填报',text:'首次填报未完成，投放费比 / 综合费比待补',rule:'当前双周填报为空',time:'本双周 · 第 1 次刷新',st:'未处理'}]},
   {id:'D',name:'客户 D',seg:'素食',stage:'诊断中',owner:'销售 3',
@@ -419,7 +439,7 @@ const CLIENTS=[
    ring:{},alerts:[]},
   {id:'F',name:'客户 F',seg:'休闲食品',stage:'已结项',owner:'销售 2',
    prog:{total:.90,self:.88,dist:.94,ad:.86},time:1,
-   fill:{beans:'已填报',comm:'已填报'},ratio:{ams:'ok',invest:'ok',overall:'ok'},plan:noPlan,
+   fill:{beans:'已填报',comm:'已填报'},ratio:{invest:'ok',overall:'ok'},plan:noPlan,quadrant:{gmv:true,tr:true},
    ring:{},alerts:[]}
 ];
 
@@ -478,13 +498,14 @@ function renderClients(){
       '<td>'+(has?bar(p.dist):'<span class="ph">—</span>')+'</td>'+
       '<td>'+(has?bar(p.ad):'<span class="ph">—</span>')+'</td>'+
       '<td><span class="chip '+(c.fill.beans==='已填报'&&c.fill.comm==='已填报'?'ok':'warn')+'">'+(c.fill.beans==='已填报'&&c.fill.comm==='已填报'?'已填报':'未完成')+'</span></td>'+
+      '<td>'+quadChip(c)+'</td>'+
       '<td>'+(n?'<span class="chip '+(c.alerts.some(a=>a.lv==='严重')?'bad':'warn')+'">'+n+' 条</span>':'<span class="chip mute">无</span>')+'</td>'+
       '<td><span class="chev'+(open[c.id]?' open':'')+'" onclick="toggle(\''+c.id+'\')">'+(open[c.id]?'收起':'展开')+'</span></td></tr>';
     if(open[c.id]){
       const last=c.plan[c.plan.length-1];
       const acts=last&&last.sel?Object.keys(last.sel).map(id=>'<span class="chip tiny info">'+act(id).name+'</span>').join(' '):'<span class="mini">诊断未完成，尚未勾选行动</span>';
       const rc=c.ratio;
-      h+='<tr class="detail"><td colspan="9"><div class="detail-grid">'+
+      h+='<tr class="detail"><td colspan="10"><div class="detail-grid">'+
         '<div><div class="t">目标 vs 时间进度（竖线为时间进度）</div>'+
           ['total|总目标','self|自营','dist|分销','ad|广告消耗提升'].map(x=>{const [k,n]=x.split('|');return '<div class="blk"><span>'+n+'</span>'+(p[k]!=null?bar(p[k],t,p[k]>=t?'ahead':'lag'):'<span class="ph">—</span>')+'</div>'}).join('')+'</div>'+
         '<div><div class="t">费比（本双周）</div>'+
@@ -498,6 +519,20 @@ function renderClients(){
   tb.innerHTML=h;
 }
 function ratioChip(k){const c=CH[k];return '<span class="chip '+c[1]+'">'+c[0]+'</span>'}
+
+/* ---------- GMV × TR 四象限 ---------- */
+function quadKey(q){ if(!q||q.tr==null) return null; return (q.gmv?'h':'l')+(q.tr?'h':'l') }
+const QUAD_META={hh:['高 GMV · 高 TR','优质客户 · 维持放大','q-ok','ok'],lh:['低 GMV · 高 TR','小盘高效 · 放量机会','q-info','info'],hl:['高 GMV · 低 TR','大盘低效 · 降本提效','q-warn','warn'],ll:['低 GMV · 低 TR','双低客户 · 优先诊断','q-bad','bad']};
+function quadChip(c){const k=quadKey(c.quadrant); if(!k)return '<span class="chip mute">待提交</span>'; const m=QUAD_META[k]; return '<span class="chip '+m[3]+'">'+m[0]+'</span>'}
+function renderQuad(){
+  const by={hh:[],lh:[],hl:[],ll:[]},pending=[];
+  CLIENTS.forEach(c=>{const k=quadKey(c.quadrant); if(k)by[k].push(c); else pending.push(c)});
+  const cell=(k)=>{const m=QUAD_META[k];const cs=by[k];
+    return '<div class="q '+m[2]+'"><b>'+m[0]+'</b><span class="mini">'+m[1]+'</span>'+
+      (cs.length?cs.map(c=>'<span class="c" onclick="selectClient(\''+c.id+'\');show(\'c\')">'+c.name+'</span>').join(''):'<span class="mini">暂无</span>')+'</div>'};
+  document.getElementById('quadGrid').innerHTML=cell('lh')+cell('hh')+cell('ll')+cell('hl');
+  document.getElementById('quadPending').innerHTML=pending.length?'未落象限（未提交目标 / 费比）：'+pending.map(c=>c.name+'（'+c.stage+'）').join('、'):'';
+}
 function toggle(id){open[id]=!open[id];renderClients()}
 
 /* ---------- 一：陪跑启动流程 ---------- */
@@ -648,7 +683,7 @@ function nextRange(r){
 }
 
 /* ================== 启动 ================== */
-renderPool();renderClients();renderOnboard();
+renderPool();renderClients();renderOnboard();renderQuad();
 </script>
 </body>
 </html>
