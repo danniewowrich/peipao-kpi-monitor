@@ -120,6 +120,7 @@ details.fillbox[open] summary::before{content:"▾"}
 .dir{font-weight:700}
 .dir.up{color:var(--red)} .dir.down{color:var(--green)} .dir.flat{color:var(--ink3)}
 .ring-h td{background:var(--tint);font-weight:700;color:var(--ink2);font-size:12px;letter-spacing:1px}
+.callout{background:var(--amber-bg);color:var(--amber);font-size:12px;padding:8px 12px;border-left:3px solid var(--amber);border-radius:4px;margin-bottom:10px}
 tr.force-h td{background:#F3F6FA;font-weight:700;color:var(--ink)}
 tr.force-h td .diag{font-weight:400;color:var(--ink3);font-size:12px;margin-left:10px}
 .act-name{width:230px}
@@ -270,6 +271,7 @@ th.cur-th{background:var(--accent);color:#fff}
       <div class="right"><span class="chip tiny mute">自动</span>平台取数 <span class="chip tiny warn">客户填报</span>依赖填报</div>
     </div>
     <div class="card">
+      <div class="callout">📋 下表指标<b>仅示意</b>，可根据实际三环监控的统一维度修改</div>
       <table class="tbl">
         <thead><tr><th class="rowh">环 / 指标</th><th id="ringTh"></th><th>本双周 vs 上双周</th><th>验收线</th><th>判定</th></tr></thead>
         <tbody id="ringTbody"></tbody>
@@ -572,13 +574,14 @@ function renderTrack(c,hasPlan){
   document.getElementById('btnNext').disabled=!hasPlan;
   document.getElementById('btnPrev').disabled=!hasPlan||c.plan.length<=1;
   if(!hasPlan){
-    box.innerHTML='<div class="mini" style="padding:20px;text-align:center">诊断未完成（阶段：'+c.stage+'）。<br>诊断完成后，由销售带客户从下方行动库里勾选「首个双周要做的行动」，这里开始逐双周留痕。</div>'+
+    box.innerHTML='<div class="callout">📋 下方行动项<b>仅示意</b>，根据实际四力统一核心抓手修改</div>'+
+      '<div class="mini" style="padding:20px;text-align:center">诊断未完成（阶段：'+c.stage+'）。<br>诊断完成后，由销售带客户从下方行动库里勾选「首个双周要做的行动」，这里开始逐双周留痕。</div>'+
       '<table class="tbl"><thead><tr><th class="rowh">四力</th><th>可选行动（行动库）</th></tr></thead><tbody>'+
       FORCES.map(f=>'<tr class="force-h"><td>'+f.name+'</td><td><span class="diag">'+f.diag+'</span></td></tr><tr><td></td><td>'+ACTIONS.filter(a=>a.f===f.key).map(a=>'<span class="chip tiny mute">'+a.name+'</span>').join(' ')+'</td></tr>').join('')+'</tbody></table>';
     return;
   }
   const ps=c.plan,li=ps.length-1;
-  let h='<table class="tbl"><thead><tr><th class="rowh">四力 / 行动项</th><th>抓手</th><th>验收指标</th>'+
+  let h='<div class="callout">📋 下方行动项<b>仅示意</b>，根据实际四力统一核心抓手修改</div><table class="tbl"><thead><tr><th class="rowh">四力 / 行动项</th><th>抓手</th><th>验收指标</th>'+
     ps.map((p,i)=>'<th class="'+(i===li?'cur-th':'')+'">第 '+(i+1)+' 双周<br><span style="font-weight:400;font-size:11px">'+p.range+(i===li?' · 当前（可勾选）':' · 已锁定')+'</span></th>').join('')+'</tr></thead><tbody>';
   FORCES.forEach(f=>{
     h+='<tr class="force-h"><td colspan="'+(ps.length+3)+'">'+f.name+'<span class="diag">'+f.diag+'</span></td></tr>';
