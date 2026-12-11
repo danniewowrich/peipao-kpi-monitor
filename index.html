@@ -284,7 +284,7 @@ th.cur-th{background:var(--accent);color:#fff}
 
   <div class="sec">
     <div class="sec-h"><span class="no">b</span><h2>三环 · 双周环比变化</h2><span class="sub">一环看盘 · 二环看结构与分场景进度 · 三环看商流 · 按双周横向排列</span>
-      <div class="right"><span class="chip tiny mute">已支持</span>底表已有 <span class="chip tiny warn">待接入</span>数据源已有待接 <span class="chip tiny warn">客户填报</span>需客户录入</div>
+      <div class="right"></div>
     </div>
     <div class="card">
       <div class="callout">📋 下表指标<b>仅示意</b>，可根据实际三环监控的统一维度修改</div>
@@ -575,7 +575,6 @@ const RING=[
   {n:'各链路占比',k:'links',line:'看投放结构是否过度集中',st:'auto'}
 ];
 const DIR={up:['↑ 上升','up'],down:['↓ 下降','down'],flat:['→ 持平','flat'],na:['—','flat']};
-const ST_CHIP={auto:['已支持','mute'],fill:['已支持 · 客户填报','warn'],todo:['待接入','warn'],none:['无数据源','bad']};
 function renderRing(c){
   const ps=c.plan.length||3;
   document.getElementById('ringTh').innerHTML=Array.from({length:ps}).map((_,i)=>'第 '+(i+1)+' 双周').join('</th><th>');
@@ -584,12 +583,11 @@ function renderRing(c){
     if(Array.isArray(r)){h+='<tr class="ring-h"><td colspan="'+(ps+4)+'">'+r[0]+'</td></tr>';return}
     const d=DIR[c.ring[r.k]||'na'];
     const judge={gsv:'ok',refund:'warn',selfg:'ok',coopg:'warn',zibo:'ok',dabo:'warn',shortvideo:'ok',card:'mute',daycost:'ok',roi:'warn',links:'mute'}[r.k]||'mute';
-    const sc=ST_CHIP[r.st];
     h+='<tr><td style="padding-left:28px">'+r.n+'</td>'+
       Array.from({length:ps}).map(()=>'<td class="ph">—</td>').join('')+
       '<td><span class="dir '+d[1]+'">'+d[0]+'</span></td>'+
       '<td class="mini">'+r.line+'</td>'+
-      '<td><span class="chip '+judge+'">'+(judge==='ok'?'向好':judge==='warn'?'待改善':'—')+'</span> <span class="chip tiny '+sc[1]+'">'+sc[0]+'</span></td></tr>';
+      '<td><span class="chip '+judge+'">'+(judge==='ok'?'向好':judge==='warn'?'待改善':'—')+'</span></td></tr>';
   });
   document.getElementById('ringTbody').innerHTML=h;
 }
