@@ -543,7 +543,7 @@ function renderClient(){
 }
 
 const RATIO_DEFS=[
-  {name:'① AMS 费比',formula:'（ADQ + 小店广告）÷ 自营 GSV',parts:[['ADQ 消耗','auto'],['小店广告','auto']],den:'自营 GSV（自动）',k:'ams'},
+  {name:'① AMS 费比',formula:'（ADQ + 小店广告）÷ 广告 GSV',parts:[['ADQ 消耗','auto'],['小店广告','auto']],den:'广告 GSV（自动）',k:'ams'},
   {name:'② 投放费比',formula:'（ADQ + 小店广告 + 微信豆）÷ 自营 GSV',parts:[['ADQ 消耗','auto'],['小店广告','auto'],['微信豆','fill']],den:'自营 GSV（自动，可校正）',k:'invest'},
   {name:'③ 综合费比',formula:'（投放费用总和 + 达人佣金 + 平台佣金）÷ 自营 + 分销总 GSV',parts:[['投放费用总和','fill'],['达人佣金','fill'],['平台佣金','fill']],den:'自营 + 分销总 GSV（自动，可校正）',k:'overall'}
 ];
