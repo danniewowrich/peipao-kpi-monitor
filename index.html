@@ -243,7 +243,7 @@ th.cur-th{background:var(--accent);color:#fff}
       <div class="legend"><span>达成 = 蓝色条；竖线 = 时间进度（周期已过去多少）</span><span>目标与实际数值不在 Demo 展示</span></div>
     </div>
     <div class="card">
-      <div class="sub-t">费比达成（三种口径）</div>
+      <div class="sub-t">费比达成（两种口径）</div>
       <table class="tbl">
         <thead><tr><th class="rowh">费比口径</th><th>公式</th><th>分子构成（本期）</th><th>分母（本期）</th><th>本双周</th><th>上双周</th><th>变化</th><th>客户上限</th><th>判定</th></tr></thead>
         <tbody id="ratioTbody"></tbody>
@@ -476,8 +476,7 @@ function renderClients(){
       h+='<tr class="detail"><td colspan="9"><div class="detail-grid">'+
         '<div><div class="t">目标 vs 时间进度（竖线为时间进度）</div>'+
           ['total|总目标','self|自营','dist|分销','ad|广告消耗提升'].map(x=>{const [k,n]=x.split('|');return '<div class="blk"><span>'+n+'</span>'+(p[k]!=null?bar(p[k],t,p[k]>=t?'ahead':'lag'):'<span class="ph">—</span>')+'</div>'}).join('')+'</div>'+
-        '<div><div class="t">三种费比（本双周）</div>'+
-          '<div class="blk"><span>AMS 费比</span>'+ratioChip(rc.ams)+'</div>'+
+        '<div><div class="t">费比（本双周）</div>'+
           '<div class="blk"><span>投放费比</span>'+ratioChip(rc.invest)+'</div>'+
           '<div class="blk"><span>综合费比</span>'+ratioChip(rc.overall)+'</div>'+
           '<div class="mini">填报：微信豆 '+c.fill.beans+' · 佣金 '+c.fill.comm+'</div></div>'+
@@ -535,7 +534,7 @@ function renderClient(){
   document.getElementById('cHead').innerHTML=
     '<div><div class="t">陪跑阶段 / 双周进度</div><div class="v">'+c.stage+(hasPlan?' · 第 '+c.plan.length+' 个双周':' · 尚未进入双周跟踪')+'</div><div class="mini">'+STAGES.find(s=>s.name===c.stage).d+'</div></div>'+
     '<div><div class="t">本周期目标（来自客户信息表）</div><div class="v">GMV 总目标 → 自营 / 分销　·　广告消耗提升目标</div><div class="mini">达成情况见下方大盘口径，目标值不在 Demo 展示</div></div>'+
-    '<div><div class="t">费比上限（客户自填）</div><div class="v">AMS 费比上限　·　投放费比上限　·　综合费比上限</div><div class="mini">上限值由客户录入，用于判定「达标 / 接近 / 超线」</div></div>';
+    '<div><div class="t">费比上限（客户自填）</div><div class="v">投放费比上限　·　综合费比上限</div><div class="mini">上限值由客户录入，用于判定「达标 / 接近 / 超线」</div></div>';
   const fs=c.fill.beans==='已填报'&&c.fill.comm==='已填报';
   document.getElementById('fillState').innerHTML='<span class="chip '+(fs?'ok':'warn')+'">'+(fs?'本双周已填报':'本双周未填报完整')+'</span>'+
     '<span class="mini">微信豆 '+c.fill.beans+' · 佣金 '+c.fill.comm+'</span>';
@@ -543,9 +542,8 @@ function renderClient(){
 }
 
 const RATIO_DEFS=[
-  {name:'① AMS 费比',formula:'（ADQ + 小店广告）÷ 广告 GSV',parts:[['ADQ 消耗','auto'],['小店广告','auto']],den:'广告 GSV（自动）',k:'ams'},
-  {name:'② 投放费比',formula:'（ADQ + 小店广告 + 微信豆）÷ 自营 GSV',parts:[['ADQ 消耗','auto'],['小店广告','auto'],['微信豆','fill']],den:'自营 GSV（自动，可校正）',k:'invest'},
-  {name:'③ 综合费比',formula:'（投放费用总和 + 达人佣金 + 平台佣金）÷ 自营 + 分销总 GSV',parts:[['投放费用总和','fill'],['达人佣金','fill'],['平台佣金','fill']],den:'自营 + 分销总 GSV（自动，可校正）',k:'overall'}
+  {name:'① 投放费比',formula:'（ADQ + 小店广告 + 微信豆）÷ 自营 GSV',parts:[['ADQ 消耗','auto'],['小店广告','auto'],['微信豆','fill']],den:'自营 GSV（自动，可校正）',k:'invest'},
+  {name:'② 综合费比',formula:'（投放费用总和 + 达人佣金 + 平台佣金）÷ 自营 + 分销总 GSV',parts:[['投放费用总和','fill'],['达人佣金','fill'],['平台佣金','fill']],den:'自营 + 分销总 GSV（自动，可校正）',k:'overall'}
 ];
 function renderRatio(c){
   document.getElementById('ratioTbody').innerHTML=RATIO_DEFS.map(r=>{
