@@ -88,7 +88,7 @@ select{padding:5px 8px;border:1px solid var(--line);border-radius:5px;background
 .stage .c:hover{border-color:var(--accent);color:var(--accent)}
 .stage .c small{display:block;font-size:11px;color:var(--ink3);line-height:1.4}
 .arrow{text-align:center;color:var(--ink3);font-size:18px;align-self:center}
-.stageflow{display:grid;grid-template-columns:1fr 24px 1fr 24px 1fr 24px 1fr 24px 1fr;gap:6px}
+.stageflow{display:grid;grid-template-columns:1fr 24px 1fr 24px 1fr;gap:6px}
 tr.detail td{background:#FCFDFE;padding:14px 16px 16px 44px}
 .detail-grid{display:grid;grid-template-columns:1.1fr 1fr 1.3fr;gap:20px}
 .detail-grid .t{font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:6px}
@@ -124,6 +124,10 @@ details.fillbox[open] summary::before{content:"▾"}
 .ring-h td{background:var(--tint);font-weight:700;color:var(--ink2);font-size:12px;letter-spacing:1px}
 .callout{background:var(--amber-bg);color:var(--amber);font-size:12px;padding:8px 12px;border-left:3px solid var(--amber);border-radius:4px;margin-bottom:10px}
 .sub-t{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:8px}
+.upwrap{display:grid;grid-template-columns:1fr 1.4fr;gap:22px}
+.upbox{border:2px dashed var(--line-2,var(--line));border-radius:8px;padding:18px;text-align:center;color:var(--ink2);font-size:13px;cursor:pointer;background:var(--tint)}
+.upbox:hover{border-color:var(--accent);color:var(--accent)}
+.guide{background:var(--blue-bg);border-left:3px solid var(--blue);border-radius:4px;padding:10px 14px;font-size:13px;color:#1E40AF;line-height:1.8}
 tr.force-h td{background:#F3F6FA;font-weight:700;color:var(--ink)}
 tr.force-h td .diag{font-weight:400;color:var(--ink3);font-size:12px;margin-left:10px}
 .act-name{width:230px}
@@ -156,8 +160,10 @@ th.cur-th{background:var(--accent);color:#fff}
   <div class="right">
     <span>统计周期</span>
     <select id="periodSel">
-      <option>年货节周期 · 按双周滚动</option>
-      <option>Q1 周期 · 按双周滚动</option>
+      <option>Q1 双周监控</option>
+      <option>Q2 双周监控</option>
+      <option>Q3 双周监控</option>
+      <option>Q4 双周监控</option>
     </select>
     <span class="demo-tag">DEMO · 无实际数值</span>
   </div>
@@ -167,7 +173,12 @@ th.cur-th{background:var(--accent);color:#fff}
 <div class="wrap" id="view-p">
 
   <div class="sec">
-    <div class="sec-h"><span class="no">一</span><h2>总目标与 GMV 达成情况</h2><span class="sub">陪跑客户池汇总</span></div>
+    <div class="sec-h"><span class="no">一</span><h2>陪跑启动流程</h2><span class="sub">三步走：数据接入 → 目标回传 → 诊断回传，全部完成后进入双周陪跑</span></div>
+    <div class="stageflow" id="stageFlow"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="no">二</span><h2>总目标与 GMV 达成情况</h2><span class="sub">陪跑客户池汇总</span></div>
     <div class="card">
       <table class="tbl">
         <thead><tr>
@@ -185,7 +196,7 @@ th.cur-th{background:var(--accent);color:#fff}
   </div>
 
   <div class="sec">
-    <div class="sec-h"><span class="no">二</span><h2>各客户进度</h2><span class="sub">点「展开」看单客户拆解，点客户名进单客户看板</span></div>
+    <div class="sec-h"><span class="no">三</span><h2>各客户进度</h2><span class="sub">点「展开」看单客户拆解，点客户名进单客户看板</span></div>
     <div class="card">
       <table class="tbl">
         <thead><tr>
@@ -193,23 +204,6 @@ th.cur-th{background:var(--accent);color:#fff}
           <th>本双周费比填报</th><th>预警</th><th></th>
         </tr></thead>
         <tbody id="clientTbody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="sec">
-    <div class="sec-h"><span class="no">三</span><h2>客户执行进度</h2><span class="sub">从入池到结项的五个阶段</span></div>
-    <div class="stageflow" id="stageFlow"></div>
-  </div>
-
-  <div class="sec">
-    <div class="sec-h"><span class="no">四</span><h2>预警中心</h2><span class="sub">规则触发：目标落后时间进度 / 费比超客户上限 / 未填报 / 行动停滞</span>
-      <div class="right">筛选 <select id="alertSel" onchange="renderAlerts()"><option value="all">全部</option><option>目标进度</option><option>费比</option><option>数据填报</option><option>行动停滞</option></select></div>
-    </div>
-    <div class="card">
-      <table class="tbl">
-        <thead><tr><th>级别</th><th>客户</th><th>类型</th><th>内容</th><th>触发规则</th><th>触发时间</th><th>状态</th></tr></thead>
-        <tbody id="alertTbody"></tbody>
       </table>
     </div>
   </div>
@@ -229,9 +223,9 @@ th.cur-th{background:var(--accent);color:#fff}
   <div class="client-head" id="cHead"></div>
 
   <div class="sec">
-    <div class="sec-h"><span class="no">a</span><h2>GSV 目标达成与费比达成</h2><span class="sub">先看生意目标到哪了，再看费比是否健康</span></div>
+    <div class="sec-h"><span class="no">a</span><h2>实际生意进度与广告消耗 · 费比监控</h2><span class="sub">先看生意和消耗到哪了，再看费比是否健康</span></div>
     <div class="card">
-      <div class="sub-t">GSV 目标达成</div>
+      <div class="sub-t">实际生意进度</div>
       <table class="tbl">
         <thead><tr><th class="rowh">目标项</th><th>目标</th><th>实际</th><th>达成率</th><th style="width:32%">进度（竖线 = 时间进度）</th><th>状态</th></tr></thead>
         <tbody>
@@ -243,6 +237,17 @@ th.cur-th{background:var(--accent);color:#fff}
       <div class="legend"><span>达成 = 蓝色条；竖线 = 时间进度（周期已过去多少）</span><span>目标与实际数值不在 Demo 展示</span></div>
     </div>
     <div class="card">
+      <div class="sub-t">广告消耗进度</div>
+      <table class="tbl">
+        <thead><tr><th class="rowh">指标</th><th>目标 / 参考</th><th>实际</th><th>进度（竖线 = 时间进度）</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr class="grp"><td>广告总消耗</td><td class="ph">—</td><td class="ph">—</td><td><div class="bar"><i style="width:62%"></i><b style="left:66%"></b></div></td><td><span class="chip warn">接近</span></td></tr>
+          <tr class="sub"><td>广告日耗（日均）</td><td class="ph">—</td><td class="ph">—</td><td class="ph">—</td><td><span class="chip info">环比上升</span></td></tr>
+        </tbody>
+      </table>
+      <div class="legend"><span>广告总消耗对照消耗提升目标；日耗看投放节奏是否稳定</span></div>
+    </div>
+    <div class="card">
       <div class="sub-t">费比达成（两种口径）</div>
       <table class="tbl">
         <thead><tr><th class="rowh">费比口径</th><th>公式</th><th>分子构成（本期）</th><th>分母（本期）</th><th>本双周</th><th>上双周</th><th>变化</th><th>客户上限</th><th>判定</th></tr></thead>
@@ -251,7 +256,7 @@ th.cur-th{background:var(--accent);color:#fff}
       <div class="legend">
         <span><span class="chip tiny mute">自动</span>平台可取（ADQ、小店广告、GMV/GSV）</span>
         <span><span class="chip tiny warn">客户填报</span>平台取不到，由客户每双周录入</span>
-        <span>「未填报」的口径本双周不参与大盘汇总，并进预警中心</span>
+        <span>「未填报」的口径本双周不参与大盘汇总</span>
       </div>
       <details class="fillbox" id="fillbox">
         <summary>客户填报（本双周）<span id="fillState"></span></summary>
@@ -276,14 +281,14 @@ th.cur-th{background:var(--accent);color:#fff}
         <div class="fillact">
           <button class="primary" onclick="saveFill()">保存并汇总到大盘</button>
           <button onclick="document.getElementById('fillbox').open=false">取消</button>
-          <span class="mini">保存后：本客户的「投放费比 / 综合费比」可计算，大盘客户进度表与预警中心同步更新。</span>
+          <span class="mini">保存后：本客户的「投放费比 / 综合费比」可计算，大盘客户进度表同步更新。</span>
         </div>
       </details>
     </div>
   </div>
 
   <div class="sec">
-    <div class="sec-h"><span class="no">b</span><h2>三环 · 双周环比变化</h2><span class="sub">一环看盘 · 二环看结构与分场景进度 · 三环看商流 · 按双周横向排列</span>
+    <div class="sec-h"><span class="no">b</span><h2>三环 · 双周环比变化</h2><span class="sub">实际生意与广告消耗进度在前方 · 这里看一环基本面、二环分场景、三环商流结构</span>
       <div class="right"></div>
     </div>
     <div class="card">
@@ -296,10 +301,21 @@ th.cur-th{background:var(--accent);color:#fff}
   </div>
 
   <div class="sec">
-    <div class="sec-h"><span class="no">c</span><h2>四力行动追踪</h2><span class="sub">统一定义四力：商品 → 内容 → 投放 → 品牌 · 每双周勾选行动，可延续、可换</span>
+    <div class="sec-h"><span class="no">c</span><h2>四力行动圈选</h2><span class="sub">销售上传诊断报告 → 提炼本双周核心行动指南 → 映射到四力具体动作，勾选本双周要关注的动作</span>
       <div class="right">
         <button onclick="stepPeriod(-1)" id="btnPrev">← 回到上一双周（演示）</button>
         <button class="primary" onclick="stepPeriod(1)" id="btnNext">锁定本双周，进入下一双周 →</button>
+      </div>
+    </div>
+    <div class="card upwrap">
+      <div>
+        <div class="sub-t">① 销售上传诊断报告</div>
+        <div class="upbox">📄 点击选择或拖拽上传诊断报告<br><span class="mini">支持 .docx / .pdf / 图片，上传后自动提炼</span></div>
+        <div class="mini" style="margin-top:8px">示例：客户A_三环四力经营诊断_2026-12.docx · 已上传 · 12-05</div>
+      </div>
+      <div>
+        <div class="sub-t">② 本双周核心行动指南 <span class="chip tiny info">由报告提炼 · 待销售确认</span></div>
+        <div class="guide"><b>总结论：</b>本双周聚焦「货盘补位 + 直播回位」——退货治理已见效，优先推进<b>商品力</b>（货盘结构调整、爆品打造）与<b>内容力</b>（自播漏斗优化）；<b>投放力</b>保持基建扩容节奏；<b>品牌力</b>本双周暂缓。按此结论在下方四力动作里圈选本双周要关注的行动。</div>
       </div>
     </div>
     <div class="card" id="trackCard"></div>
@@ -313,8 +329,8 @@ th.cur-th{background:var(--accent);color:#fff}
   <div class="sec">
     <div class="sec-h"><span class="no"> </span><h2>两个看板的关系</h2></div>
     <div class="rel">
-      <div><b>大盘看板 · 管全局</b>客户池总目标拆到自营 / 分销 / 广告消耗提升，再下钻到每个客户的进度、阶段和预警。回答「整体到哪了、谁掉队了」。</div>
-      <div><b>单客户看板 · 管一个客户</b>GSV 目标达成与费比达成、三环双周环比、四力行动逐双周追踪。回答「这个客户在做什么、有没有效果」。</div>
+      <div><b>大盘看板 · 管全局</b>三步启动流程（数据接入 → 目标回传 → 诊断回传）、客户池总目标拆到自营 / 分销 / 广告消耗提升，再下钻到每个客户的进度。回答「整体到哪了、谁掉队了」。</div>
+      <div><b>单客户看板 · 管一个客户</b>实际生意进度与广告消耗、费比监控、三环双周环比、销售上传诊断报告后圈选四力行动。回答「这个客户在做什么、有没有效果」。</div>
       <div><b>数据怎么流</b>平台取数 → 两个看板共用；客户填报（微信豆、佣金）→ 先在单客户看板录入 → 汇总到大盘的费比与预警。</div>
     </div>
   </div>
@@ -323,13 +339,13 @@ th.cur-th{background:var(--accent);color:#fff}
 
 <script>
 /* ================== 基础数据 ================== */
-const STAGES=[
-  {name:'待启动',d:'已入池，未开始诊断'},
-  {name:'诊断中',d:'客户信息表回收、三环四力诊断中'},
-  {name:'执行中',d:'诊断完成，首个双周行动已勾选'},
-  {name:'陪跑中',d:'逐双周行动 + 复盘迭代'},
-  {name:'已结项',d:'周期结束，已做结项复盘'}
+const ONBOARD=[
+  {name:'① 客户数据接入',d:'经营户接入（BOP 全域洞察取数）＋ 如翼接入（5R / 人群资产），接入后自动取数'},
+  {name:'② 生意目标回传',d:'客户录入 GMV / 消耗 / 费比上限（客户信息表）'},
+  {name:'③ 诊断回传',d:'销售完成三环四力诊断并上传报告，进入双周陪跑'}
 ];
+const ONBOARD_DONE={0:['A','B','C','D'],1:['A','B','C'],2:['A','B']};
+const STAGE_DESC={'待启动':'已入池，未开始诊断','诊断中':'客户信息表回收、三环四力诊断中','执行中':'诊断完成，首个双周行动已勾选','陪跑中':'逐双周行动 + 复盘迭代','已结项':'周期结束，已做结项复盘'};
 const STATUSES=['待启动','进行中','已完成','受阻'];
 
 const FORCES=[
@@ -379,20 +395,20 @@ const CLIENTS=[
   {id:'A',name:'客户 A',seg:'预制菜',stage:'陪跑中',owner:'销售 1',
    prog:{total:.58,self:.50,dist:.70,ad:.72},time:.66,
    fill:{beans:'已填报',comm:'已填报'},ratio:{ams:'ok',invest:'warn',overall:'bad'},   plan:PLAN_A,
-   ring:{gsv:'up',refund:'down',selfg:'up',coopg:'flat',zibo:'up',dabo:'flat',shortvideo:'up',card:'up',daycost:'up',roi:'down',links:'flat'},
+   ring:{refund:'down',live:'up',shortvideo:'up',otherscene:'up',daycost:'up',roi:'down',linklive:'up',linkstore:'flat',linkheat:'up'},
    alerts:[{lv:'严重',type:'费比',text:'综合费比超出客户上限',rule:'综合费比 > 客户上限',time:'本双周 · 第 2 次刷新',st:'未处理'},
            {lv:'提示',type:'数据填报',text:'上双周微信豆填报后未再更新',rule:'填报时间早于本双周',time:'本双周 · 第 1 次刷新',st:'已处理'}]},
   {id:'B',name:'客户 B',seg:'休闲食品',stage:'陪跑中',owner:'销售 2',
    prog:{total:.40,self:.36,dist:.46,ad:.44},time:.66,
    fill:{beans:'未填报',comm:'已填报'},ratio:{ams:'ok',invest:'na',overall:'warn'},   plan:PLAN_B,
-   ring:{gsv:'down',refund:'up',selfg:'down',coopg:'down',zibo:'down',dabo:'down',shortvideo:'up',card:'flat',daycost:'down',roi:'flat',links:'flat'},
+   ring:{refund:'up',live:'down',shortvideo:'up',otherscene:'flat',daycost:'down',roi:'flat',linklive:'down',linkstore:'down',linkheat:'flat'},
    alerts:[{lv:'严重',type:'目标进度',text:'总目标达成落后时间进度',rule:'达成率 < 时间进度',time:'本双周 · 第 2 次刷新',st:'未处理'},
            {lv:'警告',type:'数据填报',text:'本双周微信豆未填报，投放费比无法计算',rule:'当前双周填报为空',time:'本双周 · 第 1 次刷新',st:'未处理'},
            {lv:'警告',type:'行动停滞',text:'行动「达人 / KOC 矩阵拓展」连续双周受阻',rule:'同一行动受阻 ≥ 2 个双周',time:'上双周 · 第 3 次刷新',st:'未处理'}]},
   {id:'C',name:'客户 C',seg:'冲调谷物',stage:'执行中',owner:'销售 1',
    prog:{total:.64,self:.60,dist:.70,ad:.58},time:.55,
    fill:{beans:'未填报',comm:'未填报'},ratio:{ams:'ok',invest:'na',overall:'na'},   plan:PLAN_C,
-   ring:{gsv:'up',refund:'flat',selfg:'up',coopg:'up',zibo:'up',dabo:'up',shortvideo:'up',card:'down',daycost:'up',roi:'up',links:'up'},
+   ring:{refund:'flat',live:'up',shortvideo:'up',otherscene:'down',daycost:'up',roi:'up',linklive:'up',linkstore:'up',linkheat:'up'},
    alerts:[{lv:'提示',type:'数据填报',text:'首次填报未完成，投放费比 / 综合费比待补',rule:'当前双周填报为空',time:'本双周 · 第 1 次刷新',st:'未处理'}]},
   {id:'D',name:'客户 D',seg:'素食',stage:'诊断中',owner:'销售 3',
    prog:{total:.30,self:.28,dist:.34,ad:.31},time:.40,
@@ -405,10 +421,6 @@ const CLIENTS=[
    prog:{total:.90,self:.88,dist:.94,ad:.86},time:1,
    fill:{beans:'已填报',comm:'已填报'},ratio:{ams:'ok',invest:'ok',overall:'ok'},plan:noPlan,
    ring:{},alerts:[]}
-];
-const POOL_ALERTS=[
-  {lv:'警告',c:'客户池',type:'目标进度',text:'客户池分销目标达成落后时间进度',rule:'池汇总达成率 < 时间进度',time:'本双周 · 第 2 次刷新',st:'未处理'},
-  {lv:'提示',c:'客户池',type:'数据填报',text:'本双周多家客户微信豆未填报，投放费比 / 综合费比汇总不完整',rule:'存在未填报客户',time:'本双周 · 第 1 次刷新',st:'未处理'}
 ];
 
 /* ================== 视图切换 ================== */
@@ -429,7 +441,6 @@ const cur=()=>CLIENTS.find(c=>c.id===curId);
 /* ================== 通用渲染 ================== */
 const CH={ok:['达标','ok'],warn:['接近上限','warn'],bad:['超线','bad'],na:['未填报 / 无法计算','mute']};
 const FILL={已填报:['已填报','ok'],未填报:['未填报','warn']};
-const LV={严重:'bad',警告:'warn',提示:'info'};
 function bar(v,time,cls){
   const t=time==null?'':'<b style="left:'+(time*100)+'%"></b>';
   return v==null?'<span class="ph">—</span>':'<div class="bar"><i class="'+(cls||'')+'" style="width:'+(v*100)+'%"></i>'+t+'</div>';
@@ -489,37 +500,19 @@ function renderClients(){
 function ratioChip(k){const c=CH[k];return '<span class="chip '+c[1]+'">'+c[0]+'</span>'}
 function toggle(id){open[id]=!open[id];renderClients()}
 
-/* ---------- 三：阶段 ---------- */
-function renderStages(){
+/* ---------- 一：陪跑启动流程 ---------- */
+function renderOnboard(){
   let h='';
-  STAGES.forEach((s,i)=>{
-    const cs=CLIENTS.filter(c=>c.stage===s.name);
-    h+='<div class="stage'+(cs.length?' on':'')+'"><h4>'+s.name+'</h4><div class="d">'+s.d+'</div>'+
-      (cs.length?cs.map(c=>'<span class="c" onclick="selectClient(\''+c.id+'\');show(\'c\')">'+c.name+'<small>'+c.seg+' · '+c.owner+(c.plan[0]&&c.plan[0].sel?' · 已跟踪 '+c.plan.length+' 个双周':'')+'</small></span>').join(''):'<span class="mini">暂无客户</span>')+'</div>';
-    if(i<STAGES.length-1) h+='<div class="arrow">›</div>';
+  ONBOARD.forEach((s,i)=>{
+    const done=ONBOARD_DONE[i];
+    const todo=CLIENTS.map(c=>c.id).filter(id=>!done.includes(id)).map(id=>CLIENTS.find(x=>x.id===id).name);
+    h+='<div class="stage on"><h4>'+s.name+'</h4><div class="d">'+s.d+'</div>'+
+      done.map(id=>{const c=CLIENTS.find(x=>x.id===id);return '<span class="c" onclick="selectClient(\''+c.id+'\');show(\'c\')">'+c.name+'<small>'+c.seg+' · '+c.owner+'</small></span>'}).join('')+
+      (todo.length?'<div class="mini" style="margin-top:6px">未到本步：'+todo.join('、')+'</div>':'')+
+      '</div>';
+    if(i<ONBOARD.length-1)h+='<div class="arrow">›</div>';
   });
   document.getElementById('stageFlow').innerHTML=h;
-}
-
-/* ---------- 四：预警 ---------- */
-function renderAlerts(){
-  const f=document.getElementById('alertSel').value;
-  let all=POOL_ALERTS.map(a=>({...a}));
-  CLIENTS.forEach(c=>c.alerts.forEach(a=>all.push({...a,c:c.name,stage:c.stage})));
-  if(f!=='all') all=all.filter(a=>a.type===f);
-  const order={'严重':0,'警告':1,'提示':2};
-  all.sort((a,b)=>order[a.lv]-order[b.lv]);
-  document.getElementById('alertTbody').innerHTML=all.length?all.map(a=>
-    '<tr><td><span class="chip '+(LV[a.lv])+'">'+a.lv+'</span></td>'+
-    '<td><b style="color:var(--accent);cursor:pointer" onclick="goAlert(\''+(a.c||'')+'\')">'+a.c+'</b>'+(a.stage?'<div class="mini">'+a.stage+'</div>':'')+'</td>'+
-    '<td>'+a.type+'</td><td>'+a.text+'</td><td class="mini">'+a.rule+'</td><td class="mini">'+a.time+'</td>'+
-    '<td><span class="chip '+(a.st==='已处理'?'mute':'warn')+'">'+a.st+'</span></td></tr>').join(''):
-    '<tr><td colspan="7" class="ph">该类型暂无预警</td></tr>';
-}
-function goAlert(name){
-  const c=CLIENTS.find(x=>x.name===name);
-  if(c){selectClient(c.id);show('c')}
-  else show('p');
 }
 
 /* ================== 单客户 ================== */
@@ -532,7 +525,7 @@ function renderClient(){
   document.getElementById('cSeg').textContent=c.seg+' · '+c.owner;
   document.getElementById('cStage').textContent=c.stage;
   document.getElementById('cHead').innerHTML=
-    '<div><div class="t">陪跑阶段 / 双周进度</div><div class="v">'+c.stage+(hasPlan?' · 第 '+c.plan.length+' 个双周':' · 尚未进入双周跟踪')+'</div><div class="mini">'+STAGES.find(s=>s.name===c.stage).d+'</div></div>'+
+    '<div><div class="t">陪跑阶段 / 双周进度</div><div class="v">'+c.stage+(hasPlan?' · 第 '+c.plan.length+' 个双周':' · 尚未进入双周跟踪')+'</div><div class="mini">'+(STAGE_DESC[c.stage]||'')+'</div></div>'+
     '<div><div class="t">本周期目标（来自客户信息表）</div><div class="v">GMV 总目标 → 自营 / 分销　·　广告消耗提升目标</div><div class="mini">达成情况见下方大盘口径，目标值不在 Demo 展示</div></div>'+
     '<div><div class="t">费比上限（客户自填）</div><div class="v">投放费比上限　·　综合费比上限</div><div class="mini">上限值由客户录入，用于判定「达标 / 接近 / 超线」</div></div>';
   const fs=c.fill.beans==='已填报'&&c.fill.comm==='已填报';
@@ -554,23 +547,21 @@ function renderRatio(c){
       '<td class="ph">—</td><td class="ph">—</td><td class="ph">—</td><td class="ph">—</td>'+
       '<td><span class="chip '+v[1]+'">'+v[0]+'</span></td></tr>'}).join('');
 }
-function saveFill(){cur().fill={beans:'已填报',comm:'已填报'};renderClient();renderClients();renderAlerts()}
+function saveFill(){cur().fill={beans:'已填报',comm:'已填报'};renderClient();renderClients()}
 
 const RING=[
   ['一环 · 生意基本盘',null],
-  {n:'实际生意 GSV',k:'gsv',line:'对照周期目标',st:'auto'},
-  {n:'退货率（周同比）',k:'refund',line:'对照一级标杆',st:'auto'},
-  ['二环 · 经营结构（自营 / 合作 / 分场景）',null],
-  {n:'自营 GSV（环比）',k:'selfg',line:'看自营盘是否回稳',st:'auto'},
-  {n:'合作 GSV（环比）',k:'coopg',line:'看达播链路是否恢复',st:'auto'},
-  {n:'自播 GSV 进度',k:'zibo',line:'对照分场景目标',st:'auto'},
-  {n:'达播 GSV 进度',k:'dabo',line:'对照分场景目标',st:'auto'},
-  {n:'短视频 GSV 进度',k:'shortvideo',line:'对照分场景目标',st:'auto'},
-  {n:'订单与卡包等 GSV 进度',k:'card',line:'对照分场景目标',st:'auto'},
+  {n:'退货率（周同比）',k:'refund',line:'对照一级标杆'},
+  ['二环 · 经营触点（分场景）',null],
+  {n:'直播 GSV',k:'live',line:'对照分场景目标'},
+  {n:'短视频 GSV',k:'shortvideo',line:'对照分场景目标'},
+  {n:'其他场景 GSV',k:'otherscene',line:'对照分场景目标'},
   ['三环 · 商流放大',null],
-  {n:'广告投放日耗（环比）',k:'daycost',line:'对照广告消耗提升目标',st:'auto'},
-  {n:'广告 ROI',k:'roi',line:'对照客户目标',st:'auto'},
-  {n:'各链路占比',k:'links',line:'看投放结构是否过度集中',st:'auto'}
+  {n:'广告投放日耗（环比）',k:'daycost',line:'对照广告消耗提升目标'},
+  {n:'广告 ROI',k:'roi',line:'对照客户目标'},
+  {n:'闭环链路占比 · 直播',k:'linklive',line:'看直播链路占比与效率'},
+  {n:'闭环链路占比 · 小店直购',k:'linkstore',line:'看货架直购链路占比'},
+  {n:'闭环链路占比 · 原生加热',k:'linkheat',line:'看原生加热占比与撬动效率'}
 ];
 const DIR={up:['↑ 上升','up'],down:['↓ 下降','down'],flat:['→ 持平','flat'],na:['—','flat']};
 function renderRing(c){
@@ -580,7 +571,7 @@ function renderRing(c){
   RING.forEach(r=>{
     if(Array.isArray(r)){h+='<tr class="ring-h"><td colspan="'+(ps+4)+'">'+r[0]+'</td></tr>';return}
     const d=DIR[c.ring[r.k]||'na'];
-    const judge={gsv:'ok',refund:'warn',selfg:'ok',coopg:'warn',zibo:'ok',dabo:'warn',shortvideo:'ok',card:'mute',daycost:'ok',roi:'warn',links:'mute'}[r.k]||'mute';
+    const judge={refund:'warn',live:'ok',shortvideo:'ok',otherscene:'mute',daycost:'ok',roi:'warn',linklive:'ok',linkstore:'mute',linkheat:'mute'}[r.k]||'mute';
     h+='<tr><td style="padding-left:28px">'+r.n+'</td>'+
       Array.from({length:ps}).map(()=>'<td class="ph">—</td>').join('')+
       '<td><span class="dir '+d[1]+'">'+d[0]+'</span></td>'+
@@ -597,7 +588,7 @@ function renderTrack(c,hasPlan){
   document.getElementById('btnPrev').disabled=!hasPlan||c.plan.length<=1;
   if(!hasPlan){
     box.innerHTML='<div class="callout">📋 下方行动项<b>仅示意</b>，根据实际四力统一核心抓手修改</div>'+
-      '<div class="mini" style="padding:20px;text-align:center">诊断未完成（阶段：'+c.stage+'）。<br>诊断完成后，由销售带客户从下方行动库里勾选「首个双周要做的行动」，这里开始逐双周留痕。</div>'+
+      '<div class="mini" style="padding:20px;text-align:center">诊断报告未上传（阶段：'+c.stage+'）。<br>销售上传三环四力诊断报告后，提炼「本双周核心行动指南」，再在这里勾选首个双周要做的行动。</div>'+
       '<table class="tbl"><thead><tr><th class="rowh">四力</th><th>可选行动（行动库）</th></tr></thead><tbody>'+
       FORCES.map(f=>'<tr class="force-h"><td>'+f.name+'</td><td><span class="diag">'+f.diag+'</span></td></tr><tr><td></td><td>'+ACTIONS.filter(a=>a.f===f.key).map(a=>'<span class="chip tiny mute">'+a.name+'</span>').join(' ')+'</td></tr>').join('')+'</tbody></table>';
     return;
@@ -657,7 +648,7 @@ function nextRange(r){
 }
 
 /* ================== 启动 ================== */
-renderPool();renderClients();renderStages();renderAlerts();
+renderPool();renderClients();renderOnboard();
 </script>
 </body>
 </html>
